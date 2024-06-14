@@ -1,0 +1,35 @@
+# Ignore F# project-specific files
+# Ignore build output directories
+bin/
+obj/
+
+# Ignore user-specific files
+*.user
+*.suo
+*.cache
+*.vscode
+.vs/
+
+# Ignore NuGet packages
+*.nupkg
+*.paket/paket-files/
+
+# Visual Studio files
+*.sln
+*.vcxproj
+*.vcxproj.filters
+*.vcxproj.user
+*.csproj
+*.fsproj
+
+# Rider files
+.idea/
+
+# Visual Studio Code
+.vscode/
+
+# macOS
+.DS_Store
+
+# F# script output directory
+.fsxobj/
