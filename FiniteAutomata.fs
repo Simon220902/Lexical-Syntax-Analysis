@@ -1,11 +1,27 @@
 module FiniteAutomata
 
+(*
+What is implemented here:
+- NFA (Only the datatype)
+- DFA
+- - Datatype
+- - DFA "Chomper"
+- - NFA to DFA transition
+- - DFA minimizationxc
+*)
+
 type LexingStatus = Success | Fail of string
 
-type DFASymbol = Symbol of char
 type NFASymbol =
-  | Symbol of char
+  | NFASymbol of char
   | Epsilon
+let makeNFASymbol c : NFASymbol = NFASymbol c 
+type DFASymbol = Symbol of char
+let makeDFASymbol c : DFASymbol = Symbol c
+let NFASymboltoDFASymbol (sym : NFASymbol) : DFASymbol =
+  match sym with
+    | NFASymbol c -> makeDFASymbol c
+    | Epsilon -> failwith "Epsilon is not a valid DFA symbol"
 
 type StateIdentifier =
   | NumId of int
@@ -16,51 +32,255 @@ type State =
   | Accepting of StateIdentifier
   | NonAccepting of StateIdentifier
 
-type StartState =
+type StartState = // THIS WAS A MISTAKE!
   | Start of State
 
-type NFATransitions = Map<(State * NFASymbol), State>
+type NFATransitions = List<(State*NFASymbol*State)>
 
 type NFA = {
   Alphabet: NFASymbol list
   States: State list
   Start: StartState // the state needs to be in states
   AcceptingStates: State list // Needs to be a subset of States, only include accepting and include all accepting from states
-  Transitions: NFATransitions // should maybe become a table?
+  Transitions: NFATransitions
+}
+let checkNFA (nfa : NFA) =
+  // What do we need to check?
+  // All AcceptingStates are actually accepting
+  let allAcceptingStatesAccepting = List.fold (fun acc elem -> match elem with Accepting _ -> acc | NonAccepting _ -> false) true nfa.AcceptingStates
+  if not allAcceptingStatesAccepting then
+    printfn "All AcceptingStates were not accepting"
+    false
+  else // Continue
+
+  // States contains all states mentioned in either Start, acceptingstates or tranisitions
+  let start = match nfa.Start with Start s -> s
+  let tranisitionsStates = List.fold (fun acc elem -> match elem with (s1, _, s2) -> s1::s2::acc) [] nfa.Transitions
+  let mentionedStatesSet = Set.union (Set.union (set [start;]) (set nfa.AcceptingStates)) (set tranisitionsStates)
+  let statesSet = set nfa.States
+  let statesContainsAllStatesMentioned = Set.isSubset mentionedStatesSet statesSet
+  if not statesContainsAllStatesMentioned then
+    printfn "All states mentioned in either StartState, AcceptingStates or Transitions were not in States"
+    false
+  else // Continue
+
+  // AcceptingStates should not be empty?
+  if List.length nfa.AcceptingStates = 0 then
+    printfn "AcceptingStates should not be empty"
+    false
+  else // Continue
+
+  // No transitions use symbol not in alphabet
+  let symbolsInTransitions = set (List.fold (fun acc elem -> match elem with (_, s, _) -> s::acc) [] nfa.Transitions)
+  if Set.isSubset (Set.remove Epsilon symbolsInTransitions) (set nfa.Alphabet) then
+    true
+  else
+    printfn "Symbol used in transition that was not in alphabet"
+    false
+
+let makeExampleNFA () =
+  let s1 = NonAccepting (NumId 1)
+  let s2 = NonAccepting (NumId 2)
+  let s3 = NonAccepting (NumId 3)
+  let s4 = Accepting (NumId 4)
+  let x = makeNFASymbol 'x'
+  let y = makeNFASymbol 'y'
+  let z = makeNFASymbol 'z'
+  let e = Epsilon
+  {
+    Alphabet = [x;y;z]
+    States = [s1;s2;s3;s4]
+    Start = Start s1
+    AcceptingStates = [s4;]
+    Transitions = [(s1, x, s2); (s1, x, s3); (s1, e, s4);
+                   (s2, e, s1); (s2, z, s3);
+                   (s3, y, s4);
+                   (s4, z, s2)]
+  }
+
+type DFATransitions = Map<(State * DFASymbol), State>
+
+type DFA = {
+  Alphabet: DFASymbol list
+  States: State list
+  Start: StartState // the state needs to be in states
+  AcceptingStates: State list // Needs to be a subset of States, only include accepting and include all accepting from states
+  Transitions: DFATransitions
 }
 
-let a = Symbol 'a'
-let b = Symbol 'b'
-let eps = Epsilon
-let S0 = NonAccepting (StrId "S0")
-let S1 = NonAccepting (StrId "S1")
-let S2 = Accepting (StrId "S2")
+let checkDFA (dfa : DFA) =
+  // What do we need to check?
+  // All AcceptingStates are actually accepting
+  let allAcceptingStatesAccepting = List.fold (fun acc elem -> match elem with Accepting _ -> acc | NonAccepting _ -> false) true dfa.AcceptingStates
+  if not allAcceptingStatesAccepting then
+    printfn "All AcceptingStates were not accepting"
+    false
+  else // Continue
+  
+  // States contains all states mentioned in either Start, acceptingstates or tranisitions
+  let startState = match dfa.Start with Start s -> s
+  let statesInTransitions = List.fold (fun acc  elem -> match elem with ((s1, _),s2) -> s1::s2::acc) [] (Map.toList dfa.Transitions)
+  let mentionedStatesSet = Set.union (Set.union (set [startState;]) (set dfa.AcceptingStates)) (set statesInTransitions)
+  let statesSet = set dfa.States
+  let statesContainsAllStatesMentioned = Set.isSubset mentionedStatesSet statesSet
+  if not statesContainsAllStatesMentioned then
+    printfn "All states mentioned in either StartState, AcceptingStates or Transitions were not in States"
+    false
+  else
 
-let example = {
-  Alphabet = [a ; b ; eps]
-  States = [S0 ; S1 ; S2]
-  Start = Start S0 // the state needs to be in states
-  AcceptingStates = [S2] // Needs to be a subset of States, only include accepting and include all accepting from states
-  Transitions = Map.ofList [((S0, a), S1) ; ((S1, eps), S0) ; ((S1, b), S2)] // should maybe become a table?
-}
+  // AcceptingStates should not be empty?
+  if List.length dfa.AcceptingStates = 0 then
+    printfn "AcceptingStates should not be empty"
+    false
+  else
 
-// THIS IS NOT CORRECT SINCE IT DOES NOT CHECK MULTIPLE DIFFERENT WAYS OF THE EPSILON CLOSURE...
-let rec readString (nfa : NFA) (curstate : State) (s : list<char>) : LexingStatus = 
+  // No transitions use symbol not in alphabet (Except Epsilon)
+  let symbolsInTransitions = set (List.fold (fun acc elem -> match elem with ((_, s), _) -> s::acc) [] (Map.toList dfa.Transitions))
+  if Set.isSubset symbolsInTransitions (set dfa.Alphabet) then
+    true
+  else
+    printfn "Symbol used in transition that was not in alphabet"
+    false
+
+let rec runDFA (curState : State) (dfa : DFA) (s : char list) : (State option) = // The resulting (accepting) state, if any.
   match s with
-    | c :: [] ->
-      printfn "LAST CHAR: %A" c
-      match nfa.Transitions.TryFind (curstate, Symbol c) with
-        | Some new_state ->
-          if List.contains new_state nfa.AcceptingStates then
-            Success
-          else
-            Fail "Last state was not accepting"
-        | None ->
-          Fail "Curstate did not have transition on char"
+    | [] ->
+      match curState with
+        | Accepting st ->
+          Some curState
+        | NonAccepting st ->
+          printfn "Reached end of input in NonAcceptingState"
+          None
     | c :: cs ->
-      printfn "CHOMPING CHAR: %A" c
-      match nfa.Transitions.TryFind (curstate, Symbol c) with
-        | Some new_state ->
-          readString nfa new_state cs
+      match Map.tryFind (curState, Symbol c) dfa.Transitions with
+        | Some st ->
+          runDFA st dfa cs
         | None ->
-          Fail "Curstate did not have transition on char"
+          printfn "No %c transition on state %A" c curState
+          None
+
+let makeExampleDFA ()=
+  let s1 = NonAccepting (NumId 1)
+  let s2 = NonAccepting (NumId 2)
+  let s3 = Accepting (NumId 3)
+  {
+    Alphabet = [Symbol 'a'; Symbol 'b']
+    States = [s1;s2;s3]
+    Start = Start s1
+    AcceptingStates = [s3;]
+    Transitions = Map.ofList [((s1, Symbol 'a'), s2);((s2, Symbol 'a'), s2);((s2, Symbol 'b'), s3);((s3, Symbol 'b'), s3)]
+  }
+
+let rec epsilonClosure (s : State) (nfa : NFA) (alreadyEncountered : Set<State>) =
+  
+  let epsilonTransitionsSet = (List.fold (fun acc elem ->
+                                          match elem with
+                                            | (s1, Epsilon, s2) when s1 = s -> s2::acc
+                                            | _ -> acc)
+                                        [] nfa.Transitions)
+                              |> set
+                              |> Set.union (Set.singleton s)
+  if Set.isSubset epsilonTransitionsSet alreadyEncountered then // Set equation converged
+    alreadyEncountered
+  else // Do recursive epsilon closure for each of them.
+    let alreadyEncountered = Set.union alreadyEncountered epsilonTransitionsSet
+    Set.fold (fun acc s_ ->
+                let ec = (epsilonClosure s_ nfa acc)
+                (Set.union acc ec)
+              )
+              alreadyEncountered
+              epsilonTransitionsSet
+
+let NFAtoDFA (nfa : NFA) =
+  let startState = match nfa.Start with Start s -> s
+  let emptySet : Set<State> = Set.empty
+  let initialS = epsilonClosure startState nfa emptySet
+  printfn "INTIAL SET: %A" initialS
+
+  let isAccepting stateSet =
+    Set.fold (fun acc state -> match state with
+                                | NonAccepting _ -> acc
+                                | Accepting _ -> true)
+             false
+             stateSet
+
+  let makeState stateNum stateSet =
+    if isAccepting stateSet then
+      Accepting (StrId ("S"+(string stateNum)))
+    else NonAccepting (StrId ("S"+(string stateNum)))
+
+  // I need to add the epsilon closure somewhere
+  let statesFromSymbol (s : State) (sym : NFASymbol) =
+    List.filter (fun elem ->
+                  match elem with
+                    | (s1, sym1, s2) when (s = s1 && sym = sym1) -> true
+                    | _ -> false)
+                nfa.Transitions
+    |> List.map (fun (_, _, s_) -> epsilonClosure s_ nfa Set.empty)
+    |> List.fold Set.union Set.empty
+  let statesFromSymbolStateSet (states : Set<State>) (sym : NFASymbol) =
+    Set.fold (fun acc s ->
+                Set.union acc (statesFromSymbol s sym))
+              Set.empty
+              states
+    
+
+  let startDFAstate = (makeState 1 initialS)
+  let _DFAtoNFAmap : Map<Set<State>, State> = Map.empty |> Map.add initialS startDFAstate
+  let checkedStatesDFAStates : Set<Set<State>> = Set.empty
+  let uncheckedDFAStates : Set<Set<State>> = Set.singleton initialS
+  let DFATransitions : Map<(Set<State>*DFASymbol), Set<State>> = Map.empty // The Set<State> need to be translated into the corresponding DFA state
+
+  // So what is it we want to do?
+  let rec accumulateNewStates unchecked checkedStates _DFAtoNFAmap transitions =
+    // Go through each of the sets in unchecked
+    match Set.toList unchecked with
+      | stateSet :: sets ->
+        let unchecked = (set sets)
+        let checkedStates = Set.add stateSet checkedStates
+        // For each set go through each symbol
+        // Go through each symbol in alphabet and find transition (if exists)
+        let (unchecked, transitions, _DFAtoNFAmap) =
+            nfa.Alphabet
+            |> List.fold (fun (unchecked, transitions, _DFAtoNFAmap) sym ->
+                            let s = (statesFromSymbolStateSet stateSet sym)
+                            if not (Set.isEmpty s) then
+                              // If not in checkedStates , add it to uncheckedDFAStates (it is a set so it does not "matter" if it is already in it)
+                              let unchecked =  if not (Set.contains s checkedStates) then Set.add s unchecked else unchecked
+                              let _DFAtoNFAmap = match Map.tryFind s _DFAtoNFAmap with
+                                                  | None ->
+                                                    Map.add s (makeState ((Map.count _DFAtoNFAmap)+1) s) _DFAtoNFAmap
+                                                  | Some _ -> _DFAtoNFAmap
+                              // () // CURSED!!
+                              // Add the transition from the state, to the found one on that symbol.
+                              let transitions = Map.add (stateSet, (NFASymboltoDFASymbol sym)) s transitions
+
+                              (unchecked, transitions, _DFAtoNFAmap)
+                            else (unchecked, transitions, _DFAtoNFAmap)
+                          ) (unchecked, transitions, _DFAtoNFAmap)
+      
+        accumulateNewStates unchecked checkedStates _DFAtoNFAmap transitions
+      | [] -> (checkedStates, _DFAtoNFAmap, transitions)
+  
+  let (checkedStatesDFAStates, _DFAtoNFAmap, DFATransitions) = accumulateNewStates uncheckedDFAStates checkedStatesDFAStates _DFAtoNFAmap DFATransitions
+
+  let actualDFAtransitions = Map.toList DFATransitions
+                            |> List.map (fun ((ss1, sym), ss2) ->
+                                         let s1 = match Map.tryFind ss1 _DFAtoNFAmap with Some s -> s | None -> failwith "Could not find stateset in DFAtoNFAmap1"
+                                         let s2 = match Map.tryFind ss2 _DFAtoNFAmap with Some s -> s | None -> failwith "Could not find stateset in DFAtoNFAmap2"
+                                         ((s1, sym), s2))
+                            |> Map.ofList
+  let actualDFAstates = Set.toList checkedStatesDFAStates
+                        |> List.map (fun stateSet ->
+                                      match Map.tryFind stateSet _DFAtoNFAmap with
+                                        | Some s -> s
+                                        | None -> failwith "Could not find stateset in DFAtoNFAmap3")
+  let acceptingStates = List.filter (fun s -> match s with Accepting _ -> true | NonAccepting _ -> false) actualDFAstates
+  let DFAalphabet = List.map NFASymboltoDFASymbol nfa.Alphabet
+  {
+    Alphabet = DFAalphabet
+    States = actualDFAstates
+    Start = Start startDFAstate
+    AcceptingStates = acceptingStates
+    Transitions = actualDFAtransitions
+  }
