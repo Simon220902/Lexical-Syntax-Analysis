@@ -1,0 +1,202 @@
+------------------------
+states = 
+state 0:  items:    _startexpr ->  . expr
+  actions:    action 'STAR' (noprec):   error
+    action 'PLUS' (noprec):   error
+    action 'QUESTION' (noprec):   error
+    action 'UNION' (noprec):   error
+    action 'LPAREN' (explicit nonassoc 9999):   shift 2
+    action 'RPAREN' (noprec):   error
+    action 'EOF' (noprec):   error
+    action 'SPECIALCHAR' (explicit nonassoc 9997):   shift 12
+    action 'CHAR' (explicit nonassoc 9997):   shift 11
+    action 'error' (noprec):   error
+    action '#' (noprec):   error
+    action '$$' (noprec):   error
+  immediate action: <none>  gotos:    goto expr: 1
+state 1:  items:    _startexpr -> expr . 
+    expr -> expr . 'STAR'
+    expr -> expr . 'PLUS'
+    expr -> expr . 'QUESTION'
+    expr -> expr . expr
+    expr -> expr . 'UNION' expr
+  actions:    action 'STAR' (explicit nonassoc 9998):   shift 7
+    action 'PLUS' (explicit nonassoc 9998):   shift 8
+    action 'QUESTION' (explicit nonassoc 9998):   shift 9
+    action 'UNION' (explicit left 9996):   shift 10
+    action 'LPAREN' (explicit nonassoc 9999):   shift 2
+    action 'RPAREN' (noprec):   accept
+    action 'EOF' (noprec):   accept
+    action 'SPECIALCHAR' (explicit nonassoc 9997):   shift 12
+    action 'CHAR' (explicit nonassoc 9997):   shift 11
+    action 'error' (noprec):   accept
+    action '#' (noprec):   accept
+    action '$$' (noprec):   accept
+  immediate action: <none>  gotos:    goto expr: 5
+state 2:  items:    expr -> 'LPAREN' . expr 'RPAREN'
+  actions:    action 'STAR' (noprec):   error
+    action 'PLUS' (noprec):   error
+    action 'QUESTION' (noprec):   error
+    action 'UNION' (noprec):   error
+    action 'LPAREN' (explicit nonassoc 9999):   shift 2
+    action 'RPAREN' (noprec):   error
+    action 'EOF' (noprec):   error
+    action 'SPECIALCHAR' (explicit nonassoc 9997):   shift 12
+    action 'CHAR' (explicit nonassoc 9997):   shift 11
+    action 'error' (noprec):   error
+    action '#' (noprec):   error
+    action '$$' (noprec):   error
+  immediate action: <none>  gotos:    goto expr: 3
+state 3:  items:    expr -> 'LPAREN' expr . 'RPAREN'
+    expr -> expr . 'STAR'
+    expr -> expr . 'PLUS'
+    expr -> expr . 'QUESTION'
+    expr -> expr . expr
+    expr -> expr . 'UNION' expr
+  actions:    action 'STAR' (explicit nonassoc 9998):   shift 7
+    action 'PLUS' (explicit nonassoc 9998):   shift 8
+    action 'QUESTION' (explicit nonassoc 9998):   shift 9
+    action 'UNION' (explicit left 9996):   shift 10
+    action 'LPAREN' (explicit nonassoc 9999):   shift 2
+    action 'RPAREN' (explicit nonassoc 9999):   shift 4
+    action 'EOF' (noprec):   error
+    action 'SPECIALCHAR' (explicit nonassoc 9997):   shift 12
+    action 'CHAR' (explicit nonassoc 9997):   shift 11
+    action 'error' (noprec):   error
+    action '#' (noprec):   error
+    action '$$' (noprec):   error
+  immediate action: <none>  gotos:    goto expr: 5
+state 4:  items:    expr -> 'LPAREN' expr 'RPAREN' . 
+  actions:    action 'STAR' (explicit nonassoc 9999):   reduce expr --> 'LPAREN' expr 'RPAREN'
+    action 'PLUS' (explicit nonassoc 9999):   reduce expr --> 'LPAREN' expr 'RPAREN'
+    action 'QUESTION' (explicit nonassoc 9999):   reduce expr --> 'LPAREN' expr 'RPAREN'
+    action 'UNION' (explicit nonassoc 9999):   reduce expr --> 'LPAREN' expr 'RPAREN'
+    action 'LPAREN' (explicit nonassoc 9999):   reduce expr --> 'LPAREN' expr 'RPAREN'
+    action 'RPAREN' (explicit nonassoc 9999):   reduce expr --> 'LPAREN' expr 'RPAREN'
+    action 'EOF' (explicit nonassoc 9999):   reduce expr --> 'LPAREN' expr 'RPAREN'
+    action 'SPECIALCHAR' (explicit nonassoc 9999):   reduce expr --> 'LPAREN' expr 'RPAREN'
+    action 'CHAR' (explicit nonassoc 9999):   reduce expr --> 'LPAREN' expr 'RPAREN'
+    action 'error' (explicit nonassoc 9999):   reduce expr --> 'LPAREN' expr 'RPAREN'
+    action '#' (explicit nonassoc 9999):   reduce expr --> 'LPAREN' expr 'RPAREN'
+    action '$$' (explicit nonassoc 9999):   reduce expr --> 'LPAREN' expr 'RPAREN'
+  immediate action:   reduce expr --> 'LPAREN' expr 'RPAREN'  gotos:state 5:  items:    expr -> expr . 'STAR'
+    expr -> expr . 'PLUS'
+    expr -> expr . 'QUESTION'
+    expr -> expr . expr
+    expr -> expr expr . 
+    expr -> expr . 'UNION' expr
+  actions:    action 'STAR' (explicit nonassoc 9998):   shift 7
+    action 'PLUS' (explicit nonassoc 9998):   shift 8
+    action 'QUESTION' (explicit nonassoc 9998):   shift 9
+    action 'UNION' (explicit left 9996):   shift 10
+    action 'LPAREN' (explicit nonassoc 9999):   shift 2
+    action 'RPAREN' (noprec):   reduce expr --> expr expr
+    action 'EOF' (noprec):   reduce expr --> expr expr
+    action 'SPECIALCHAR' (explicit nonassoc 9997):   shift 12
+    action 'CHAR' (explicit nonassoc 9997):   shift 11
+    action 'error' (noprec):   reduce expr --> expr expr
+    action '#' (noprec):   reduce expr --> expr expr
+    action '$$' (noprec):   reduce expr --> expr expr
+  immediate action: <none>  gotos:    goto expr: 5
+state 6:  items:    expr -> expr . 'STAR'
+    expr -> expr . 'PLUS'
+    expr -> expr . 'QUESTION'
+    expr -> expr . expr
+    expr -> expr . 'UNION' expr
+    expr -> expr 'UNION' expr . 
+  actions:    action 'STAR' (explicit nonassoc 9998):   shift 7
+    action 'PLUS' (explicit nonassoc 9998):   shift 8
+    action 'QUESTION' (explicit nonassoc 9998):   shift 9
+    action 'UNION' (explicit left 9996):   reduce expr --> expr 'UNION' expr
+    action 'LPAREN' (explicit nonassoc 9999):   shift 2
+    action 'RPAREN' (explicit left 9996):   reduce expr --> expr 'UNION' expr
+    action 'EOF' (explicit left 9996):   reduce expr --> expr 'UNION' expr
+    action 'SPECIALCHAR' (explicit nonassoc 9997):   shift 12
+    action 'CHAR' (explicit nonassoc 9997):   shift 11
+    action 'error' (explicit left 9996):   reduce expr --> expr 'UNION' expr
+    action '#' (explicit left 9996):   reduce expr --> expr 'UNION' expr
+    action '$$' (explicit left 9996):   reduce expr --> expr 'UNION' expr
+  immediate action: <none>  gotos:    goto expr: 5
+state 7:  items:    expr -> expr 'STAR' . 
+  actions:    action 'STAR' (explicit nonassoc 9998):   reduce expr --> expr 'STAR'
+    action 'PLUS' (explicit nonassoc 9998):   reduce expr --> expr 'STAR'
+    action 'QUESTION' (explicit nonassoc 9998):   reduce expr --> expr 'STAR'
+    action 'UNION' (explicit nonassoc 9998):   reduce expr --> expr 'STAR'
+    action 'LPAREN' (explicit nonassoc 9998):   reduce expr --> expr 'STAR'
+    action 'RPAREN' (explicit nonassoc 9998):   reduce expr --> expr 'STAR'
+    action 'EOF' (explicit nonassoc 9998):   reduce expr --> expr 'STAR'
+    action 'SPECIALCHAR' (explicit nonassoc 9998):   reduce expr --> expr 'STAR'
+    action 'CHAR' (explicit nonassoc 9998):   reduce expr --> expr 'STAR'
+    action 'error' (explicit nonassoc 9998):   reduce expr --> expr 'STAR'
+    action '#' (explicit nonassoc 9998):   reduce expr --> expr 'STAR'
+    action '$$' (explicit nonassoc 9998):   reduce expr --> expr 'STAR'
+  immediate action:   reduce expr --> expr 'STAR'  gotos:state 8:  items:    expr -> expr 'PLUS' . 
+  actions:    action 'STAR' (explicit nonassoc 9998):   reduce expr --> expr 'PLUS'
+    action 'PLUS' (explicit nonassoc 9998):   reduce expr --> expr 'PLUS'
+    action 'QUESTION' (explicit nonassoc 9998):   reduce expr --> expr 'PLUS'
+    action 'UNION' (explicit nonassoc 9998):   reduce expr --> expr 'PLUS'
+    action 'LPAREN' (explicit nonassoc 9998):   reduce expr --> expr 'PLUS'
+    action 'RPAREN' (explicit nonassoc 9998):   reduce expr --> expr 'PLUS'
+    action 'EOF' (explicit nonassoc 9998):   reduce expr --> expr 'PLUS'
+    action 'SPECIALCHAR' (explicit nonassoc 9998):   reduce expr --> expr 'PLUS'
+    action 'CHAR' (explicit nonassoc 9998):   reduce expr --> expr 'PLUS'
+    action 'error' (explicit nonassoc 9998):   reduce expr --> expr 'PLUS'
+    action '#' (explicit nonassoc 9998):   reduce expr --> expr 'PLUS'
+    action '$$' (explicit nonassoc 9998):   reduce expr --> expr 'PLUS'
+  immediate action:   reduce expr --> expr 'PLUS'  gotos:state 9:  items:    expr -> expr 'QUESTION' . 
+  actions:    action 'STAR' (explicit nonassoc 9998):   reduce expr --> expr 'QUESTION'
+    action 'PLUS' (explicit nonassoc 9998):   reduce expr --> expr 'QUESTION'
+    action 'QUESTION' (explicit nonassoc 9998):   reduce expr --> expr 'QUESTION'
+    action 'UNION' (explicit nonassoc 9998):   reduce expr --> expr 'QUESTION'
+    action 'LPAREN' (explicit nonassoc 9998):   reduce expr --> expr 'QUESTION'
+    action 'RPAREN' (explicit nonassoc 9998):   reduce expr --> expr 'QUESTION'
+    action 'EOF' (explicit nonassoc 9998):   reduce expr --> expr 'QUESTION'
+    action 'SPECIALCHAR' (explicit nonassoc 9998):   reduce expr --> expr 'QUESTION'
+    action 'CHAR' (explicit nonassoc 9998):   reduce expr --> expr 'QUESTION'
+    action 'error' (explicit nonassoc 9998):   reduce expr --> expr 'QUESTION'
+    action '#' (explicit nonassoc 9998):   reduce expr --> expr 'QUESTION'
+    action '$$' (explicit nonassoc 9998):   reduce expr --> expr 'QUESTION'
+  immediate action:   reduce expr --> expr 'QUESTION'  gotos:state 10:  items:    expr -> expr 'UNION' . expr
+  actions:    action 'STAR' (noprec):   error
+    action 'PLUS' (noprec):   error
+    action 'QUESTION' (noprec):   error
+    action 'UNION' (noprec):   error
+    action 'LPAREN' (explicit nonassoc 9999):   shift 2
+    action 'RPAREN' (noprec):   error
+    action 'EOF' (noprec):   error
+    action 'SPECIALCHAR' (explicit nonassoc 9997):   shift 12
+    action 'CHAR' (explicit nonassoc 9997):   shift 11
+    action 'error' (noprec):   error
+    action '#' (noprec):   error
+    action '$$' (noprec):   error
+  immediate action: <none>  gotos:    goto expr: 6
+state 11:  items:    expr -> 'CHAR' . 
+  actions:    action 'STAR' (explicit nonassoc 9997):   reduce expr --> 'CHAR'
+    action 'PLUS' (explicit nonassoc 9997):   reduce expr --> 'CHAR'
+    action 'QUESTION' (explicit nonassoc 9997):   reduce expr --> 'CHAR'
+    action 'UNION' (explicit nonassoc 9997):   reduce expr --> 'CHAR'
+    action 'LPAREN' (explicit nonassoc 9997):   reduce expr --> 'CHAR'
+    action 'RPAREN' (explicit nonassoc 9997):   reduce expr --> 'CHAR'
+    action 'EOF' (explicit nonassoc 9997):   reduce expr --> 'CHAR'
+    action 'SPECIALCHAR' (explicit nonassoc 9997):   reduce expr --> 'CHAR'
+    action 'CHAR' (explicit nonassoc 9997):   reduce expr --> 'CHAR'
+    action 'error' (explicit nonassoc 9997):   reduce expr --> 'CHAR'
+    action '#' (explicit nonassoc 9997):   reduce expr --> 'CHAR'
+    action '$$' (explicit nonassoc 9997):   reduce expr --> 'CHAR'
+  immediate action:   reduce expr --> 'CHAR'  gotos:state 12:  items:    expr -> 'SPECIALCHAR' . 
+  actions:    action 'STAR' (explicit nonassoc 9997):   reduce expr --> 'SPECIALCHAR'
+    action 'PLUS' (explicit nonassoc 9997):   reduce expr --> 'SPECIALCHAR'
+    action 'QUESTION' (explicit nonassoc 9997):   reduce expr --> 'SPECIALCHAR'
+    action 'UNION' (explicit nonassoc 9997):   reduce expr --> 'SPECIALCHAR'
+    action 'LPAREN' (explicit nonassoc 9997):   reduce expr --> 'SPECIALCHAR'
+    action 'RPAREN' (explicit nonassoc 9997):   reduce expr --> 'SPECIALCHAR'
+    action 'EOF' (explicit nonassoc 9997):   reduce expr --> 'SPECIALCHAR'
+    action 'SPECIALCHAR' (explicit nonassoc 9997):   reduce expr --> 'SPECIALCHAR'
+    action 'CHAR' (explicit nonassoc 9997):   reduce expr --> 'SPECIALCHAR'
+    action 'error' (explicit nonassoc 9997):   reduce expr --> 'SPECIALCHAR'
+    action '#' (explicit nonassoc 9997):   reduce expr --> 'SPECIALCHAR'
+    action '$$' (explicit nonassoc 9997):   reduce expr --> 'SPECIALCHAR'
+  immediate action:   reduce expr --> 'SPECIALCHAR'  gotos:
+startStates = 0
+------------------------
+        Output file describing compiled parser placed in RegexParser.fs and RegexParser.fsi

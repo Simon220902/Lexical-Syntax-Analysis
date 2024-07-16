@@ -5,11 +5,9 @@ digraph G {
     start -> S1;
     S1 -> S2 [label = "x"];
     S1 -> S3 [label = "z"];
-    S2 -> S2 [label = "x"];
+    S2 -> S2 [label = "x,z"];
     S2 -> S4 [label = "y"];
-    S2 -> S2 [label = "z"];
-    S3 -> S2 [label = "x"];
-    S3 -> S2 [label = "z"];
+    S3 -> S2 [label = "x,z"];
     S4 -> S3 [label = "z"];
     S4 [shape = doublecircle];
     S1 [shape = doublecircle];

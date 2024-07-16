@@ -6,6 +6,17 @@ open FiniteAutomata
 module FA = FiniteAutomata
 
 let generateDotFile filePath (startState : FA.StartState) (transitions : (FA.State*string*FA.State) list) (accepting : FA.State list) =
+  let collectEdges transitions =
+    let transitionMap = List.fold (fun acc (s1, sym, s2) ->
+                                                            match Map.tryFind (s1, s2) acc with
+                                                              | Some s ->
+                                                                let s_ = s+","+sym
+                                                                Map.add (s1, s2) s_ acc
+                                                              | None ->
+                                                                Map.add (s1, s2) sym acc
+                                                        ) Map.empty transitions
+    let transitions = List.map (fun ((s1, s2), sym) -> (s1, sym, s2)) (Map.toList transitionMap)
+    transitions
   let stateToString (state : FA.State) =
     let sid = match state with | Accepting sid  -> sid | NonAccepting sid -> sid
     match sid with
@@ -20,7 +31,7 @@ let generateDotFile filePath (startState : FA.StartState) (transitions : (FA.Sta
   let uncurry3 f (a, b, c) = f a b c
   let dotContent =  [digraphHeader]
                   @ [digraphStartArrow startState]
-                  @ (List.map (digraphEdgeLine |> uncurry3) transitions)
+                  @ (List.map (digraphEdgeLine |> uncurry3) (collectEdges transitions))
                   @ (List.map digraphAcceptNodeLine accepting)
                   @ [digraphFooter]
                   |> String.concat ""
@@ -37,7 +48,6 @@ let generateDotFileNFA (filePath : string) (nfa : FA.NFA) =
 
 let generateDotFileDFA (filePath : string) (dfa : FA.DFA) =
   let DFASymbolToString (sym : FA.DFASymbol) = match sym with Symbol c -> string c
-  // Map<(State * DFASymbol), State>  --> (State * String * State) list
   let transitions = Map.foldBack (fun (s1, sym) s2 l -> (s1, (DFASymbolToString sym), s2)::l) dfa.Transitions []
   generateDotFile filePath dfa.Start transitions dfa.AcceptingStates
 

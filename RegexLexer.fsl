@@ -1,0 +1,53 @@
+{
+module Lexer
+open System
+open System.Text
+open Parser
+open FSharp.Text.Lexing;;
+
+
+(* boilerplate code for all lexer files... *)
+let mutable currentLine = 1
+let mutable lineStartPos = [0]
+
+let rec getLineCol pos line = function
+    |  (p1::ps) ->
+        if pos>=p1
+        then (line, pos-p1)
+        else getLineCol pos (line-1) ps
+    |  [] -> (0,0) (* should not happen *)
+
+let getPos (lexbuf : LexBuffer<'char>) =
+      getLineCol lexbuf.StartPos.pos_cnum
+                 (currentLine)
+                 (lineStartPos)
+
+exception LexicalError of string * (int * int) (* (message, (line, column)) *)
+
+let lexerError lexbuf s =
+     raise (LexicalError (s, getPos lexbuf))
+}
+
+// Parentheses () - Used for grouping expressions to override the natural precedence.
+// Kleene Star * (and related operations like Kleene Plus +, and the question mark ?) - Denotes repetition of the preceding element.
+// Concatenation - Joins sequences of characters or groups of characters.
+// Union | (alternation) - Represents a choice between different expressions.
+
+let whitespace = [' ' '\t' '\r' '\n']+
+let backslash = [' '-'/' ':'-'@' '['-'`' '{'-'~' 't' 'r' 'n'] // Don't quite know about the last t, r and n?
+let alphanum = ['0'-'9' 'A'-'Z' 'a'-'z']
+
+
+
+rule Token = parse
+  | '\\'backslash { Parser.SPECIALCHAR (Encoding.UTF8.GetString(lexbuf.Lexeme), getPos lexbuf) }
+  | alphanum     { Parser.CHAR (Encoding.UTF8.GetString(lexbuf.Lexeme)[0], getPos lexbuf)}
+  | whitespace   { Token lexbuf }
+  | '*'          { Parser.STAR (getPos lexbuf) }
+  | '+'          { Parser.PLUS (getPos lexbuf)}
+  | '?'          { Parser.QUESTION (getPos lexbuf) }
+  | '|'          { Parser.UNION (getPos lexbuf) }
+  | '('          { Parser.LPAREN (getPos lexbuf) }
+  | ')'          { Parser.RPAREN (getPos lexbuf) }
+  | eof          { Parser.EOF (getPos lexbuf) }
+  | _            { lexerError lexbuf "Illegal symbol in input" }

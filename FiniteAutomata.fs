@@ -284,3 +284,21 @@ let NFAtoDFA (nfa : NFA) =
     AcceptingStates = acceptingStates
     Transitions = actualDFAtransitions
   }
+
+
+let minimize (dfa : DFA) : DFA =
+  // Making move function total
+  let deadState = NonAccepting (StrId "DEAD") //This assumes that no other state in the DFA is named DEAD
+  let newTransitions = List.fold (fun m s ->
+                                    let missingSymbols = List.filter ( fun sym ->
+                                                                        match Map.tryFind (s, sym) m with
+                                                                          | Some _ -> false
+                                                                          | None -> true
+                                                                      ) dfa.Alphabet
+                                    List.fold (fun m_ sym -> Map.add (s, sym) deadState m_) m missingSymbols
+                                  ) dfa.Transitions dfa.States
+  {dfa with States = deadState::dfa.States ; Transitions = newTransitions}
+
+  // Beginning minimization
+
+  // dfa // UNTIL I GET SOMETHING WORKING
