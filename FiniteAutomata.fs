@@ -195,7 +195,6 @@ let NFAtoDFA (nfa : NFA) =
   let startState = match nfa.Start with Start s -> s
   let emptySet : Set<State> = Set.empty
   let initialS = epsilonClosure startState nfa emptySet
-  printfn "INTIAL SET: %A" initialS
 
   let isAccepting stateSet =
     Set.fold (fun acc state -> match state with
@@ -286,7 +285,7 @@ let NFAtoDFA (nfa : NFA) =
   }
 
 
-let minimize (dfa : DFA) : DFA =
+let introduceDeadState (dfa : DFA) : DFA*State =
   // Making move function total
   let deadState = NonAccepting (StrId "DEAD") //This assumes that no other state in the DFA is named DEAD
   let newTransitions = List.fold (fun m s ->
@@ -297,8 +296,110 @@ let minimize (dfa : DFA) : DFA =
                                                                       ) dfa.Alphabet
                                     List.fold (fun m_ sym -> Map.add (s, sym) deadState m_) m missingSymbols
                                   ) dfa.Transitions dfa.States
-  {dfa with States = deadState::dfa.States ; Transitions = newTransitions}
+  // ADDING DEAD STATE WITH ARROWS TO ITSELF
+  let newTransitions = List.fold (fun m sym -> Map.add (deadState, sym) deadState m) newTransitions dfa.Alphabet
+  ({dfa with States = deadState::dfa.States ; Transitions = newTransitions}, deadState)
+
+type Group = {
+  MinState: State // The state in the minimized DFA
+  OrgStates: Set<State>
+  Transitions: Map<(State*DFASymbol), Group>
+}
+
+let minimize (dfa_ : DFA) : DFA =
+  // Making move function total
+  let (dfa, deadState) = introduceDeadState dfa_
 
   // Beginning minimization
+  let mutable groupCount = 1
+  let createGroup states =
+    let accepting = Set.fold (fun b s -> match s with Accepting _ -> true | _ -> b) false states
+    
+    let id = NumId groupCount
+    groupCount <- groupCount + 1
+    {
+      MinState = if accepting then Accepting id else NonAccepting id;
+      OrgStates = states;
+      Transitions = Map.empty
+    }
 
-  // dfa // UNTIL I GET SOMETHING WORKING
+  let g1 = createGroup ((Set.ofList dfa.States) - (Set.ofList dfa.AcceptingStates))
+  let g2 = createGroup (Set.ofList dfa.AcceptingStates)
+    
+  let uncheckedGroups = [g1;g2]
+  let checkedGroups = []
+
+  let checkGroup group (groups : Group list)  : bool*Group =
+    // Find groups transition
+    let transitions = Set.fold (fun m s ->
+        List.fold (fun m sym ->
+                    // Since the move function is total we know that it will find it.
+                    let toS = Map.find (s, sym) dfa.Transitions
+                    // Find group that "toS" state is in.
+                    let toGroup = List.find (fun g -> Set.contains toS g.OrgStates) groups
+                    Map.add (s, sym) toGroup m
+                  ) m dfa.Alphabet) group.Transitions group.OrgStates
+    // Check transitions
+    let rec listAllEqual l =
+      match l with
+        | [] -> true
+        | [x] -> true
+        | x1::x2::xs when not (x1 = x2) -> false
+        | x1::x2::xs -> listAllEqual (x2::xs)
+    //Map<(State*DFASymbol), Group>
+    let transitionsList = Set.fold (fun l s ->
+                                      let sGroups = List.fold (fun l sym -> (Map.find (s, sym) transitions)::l) [] dfa.Alphabet
+                                      sGroups::l
+                                    ) [] group.OrgStates
+    
+
+    ((listAllEqual transitionsList), {group with Transitions = transitions} )
+  
+  let splitGroup group : Group list =
+    // Map<Group list, State list>
+    let stateGroupMap : Map<Group list, State list> = Set.fold (fun m s ->
+                                                                  let groupList = List.fold (fun l sym -> (Map.find (s, sym) group.Transitions)::l) [] dfa.Alphabet
+                                                                  match Map.tryFind groupList m with
+                                                                    | Some l -> Map.add groupList (s::l) m
+                                                                    | None -> Map.add groupList [s] m
+                                                                ) Map.empty group.OrgStates
+    Seq.fold (fun l states -> (createGroup (Set.ofList states))::l) [] (Map.values stateGroupMap)
+  
+  let rec main uncheckedGroups checkedGroups =
+    match uncheckedGroups with
+      | g :: gs ->
+        let (consistent, g) = checkGroup g (uncheckedGroups@checkedGroups)
+        if consistent then
+          main gs (g::checkedGroups)
+        else
+          main ((splitGroup g)@gs@checkedGroups) []
+      | [] -> checkedGroups
+  
+  let finalGroups = main uncheckedGroups checkedGroups
+
+  let finalDFA =
+    
+    let transitions = List.fold (fun m g ->
+                                  List.fold (fun m sym ->
+                                              Map.add (g.MinState, sym) ((Map.find ((Set.minElement g.OrgStates), sym) g.Transitions).MinState) m
+                                            ) m dfa.Alphabet
+                                ) Map.empty finalGroups
+    let minStates = List.map (fun g -> g.MinState) finalGroups
+    
+    // Removing deadstate
+    let deadGroup = (List.filter (fun g -> Set.contains deadState g.OrgStates) finalGroups)[0]
+    let tranisitionsWithoutDeadState = Map.ofList (List.filter (fun ((s1, _),s2) -> (s1 <> deadGroup.MinState) && (s2 <> deadGroup.MinState)) (Map.toList transitions))
+    let minStatesWithoutDeadState = List.filter (fun s -> s <> deadGroup.MinState) minStates
+
+    let newStart = Start (List.find (fun g -> Set.contains (match dfa.Start with Start s -> s) g.OrgStates) finalGroups).MinState
+    let accepting = List.filter (fun s -> match s with Accepting _ -> true | NonAccepting _ -> false) minStatesWithoutDeadState
+    {
+      Alphabet = dfa.Alphabet;
+      States = minStatesWithoutDeadState;
+      Start = newStart; // the state needs to be in states
+      AcceptingStates = accepting; // Needs to be a subset of States, only include accepting and include all accepting from states
+      Transitions = tranisitionsWithoutDeadState
+    }
+  finalDFA // REMEMBER TO REMOVE DEADSTATE!
+
+  //What do we want to get out of this function? The minimized DFA as well as the state -> Set<State> (original) mapping

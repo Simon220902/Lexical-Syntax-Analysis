@@ -3,18 +3,15 @@ digraph G {
     node [shape = circle];
     start [shape=point, style=invis];
     start -> S1;
-    S1 -> DEAD [label = "b,c,e"];
+    S4 -> DEAD [label = "a,b,c"];
+    S1 -> DEAD [label = "c"];
     S1 -> S2 [label = "a"];
-    S1 -> S3 [label = "d"];
-    S4 -> DEAD [label = "a,b,c,e"];
-    S4 -> S3 [label = "d"];
-    S5 -> DEAD [label = "a,b,c,e"];
-    S5 -> S3 [label = "d"];
-    S2 -> S5 [label = "b,c"];
-    S2 -> DEAD [label = "a,d,e"];
-    S3 -> S4 [label = "e"];
-    S3 -> DEAD [label = "a,b,c,d"];
-    S1 [shape = doublecircle];
+    S1 -> S3 [label = "b"];
+    S2 -> S4 [label = "c"];
+    S2 -> S2 [label = "a"];
+    S2 -> S3 [label = "b"];
+    S3 -> DEAD [label = "c"];
+    S3 -> S2 [label = "a"];
+    S3 -> S3 [label = "b"];
     S4 [shape = doublecircle];
-    S5 [shape = doublecircle];
 }
