@@ -19,9 +19,12 @@ let unpackSpecialChar (s, pos) =
 type token = 
   | STAR of (Position)
   | PLUS of (Position)
+  | MINUS of (Position)
   | QUESTION of (Position)
   | UNION of (Position)
   | LPAREN of (Position)
+  | RSPAREN of (Position)
+  | LSPAREN of (Position)
   | RPAREN of (Position)
   | EOF of (Position)
   | SPECIALCHAR of (string*Position)
@@ -30,9 +33,12 @@ type token =
 type tokenId = 
     | TOKEN_STAR
     | TOKEN_PLUS
+    | TOKEN_MINUS
     | TOKEN_QUESTION
     | TOKEN_UNION
     | TOKEN_LPAREN
+    | TOKEN_RSPAREN
+    | TOKEN_LSPAREN
     | TOKEN_RPAREN
     | TOKEN_EOF
     | TOKEN_SPECIALCHAR
@@ -43,34 +49,42 @@ type tokenId =
 type nonTerminalId = 
     | NONTERM__startexpr
     | NONTERM_expr
+    | NONTERM_intervals
+    | NONTERM_interval
 
 // This function maps tokens to integer indexes
 let tagOfToken (t:token) = 
   match t with
   | STAR _ -> 0 
   | PLUS _ -> 1 
-  | QUESTION _ -> 2 
-  | UNION _ -> 3 
-  | LPAREN _ -> 4 
-  | RPAREN _ -> 5 
-  | EOF _ -> 6 
-  | SPECIALCHAR _ -> 7 
-  | CHAR _ -> 8 
+  | MINUS _ -> 2 
+  | QUESTION _ -> 3 
+  | UNION _ -> 4 
+  | LPAREN _ -> 5 
+  | RSPAREN _ -> 6 
+  | LSPAREN _ -> 7 
+  | RPAREN _ -> 8 
+  | EOF _ -> 9 
+  | SPECIALCHAR _ -> 10 
+  | CHAR _ -> 11 
 
 // This function maps integer indexes to symbolic token ids
 let tokenTagToTokenId (tokenIdx:int) = 
   match tokenIdx with
   | 0 -> TOKEN_STAR 
   | 1 -> TOKEN_PLUS 
-  | 2 -> TOKEN_QUESTION 
-  | 3 -> TOKEN_UNION 
-  | 4 -> TOKEN_LPAREN 
-  | 5 -> TOKEN_RPAREN 
-  | 6 -> TOKEN_EOF 
-  | 7 -> TOKEN_SPECIALCHAR 
-  | 8 -> TOKEN_CHAR 
-  | 11 -> TOKEN_end_of_input
-  | 9 -> TOKEN_error
+  | 2 -> TOKEN_MINUS 
+  | 3 -> TOKEN_QUESTION 
+  | 4 -> TOKEN_UNION 
+  | 5 -> TOKEN_LPAREN 
+  | 6 -> TOKEN_RSPAREN 
+  | 7 -> TOKEN_LSPAREN 
+  | 8 -> TOKEN_RPAREN 
+  | 9 -> TOKEN_EOF 
+  | 10 -> TOKEN_SPECIALCHAR 
+  | 11 -> TOKEN_CHAR 
+  | 14 -> TOKEN_end_of_input
+  | 12 -> TOKEN_error
   | _ -> failwith "tokenTagToTokenId: bad token"
 
 /// This function maps production indexes returned in syntax errors to strings representing the non terminal that would be produced by that production
@@ -85,19 +99,33 @@ let prodIdxToNonTerminal (prodIdx:int) =
     | 6 -> NONTERM_expr 
     | 7 -> NONTERM_expr 
     | 8 -> NONTERM_expr 
+    | 9 -> NONTERM_expr 
+    | 10 -> NONTERM_intervals 
+    | 11 -> NONTERM_intervals 
+    | 12 -> NONTERM_intervals 
+    | 13 -> NONTERM_intervals 
+    | 14 -> NONTERM_intervals 
+    | 15 -> NONTERM_intervals 
+    | 16 -> NONTERM_interval 
+    | 17 -> NONTERM_interval 
+    | 18 -> NONTERM_interval 
+    | 19 -> NONTERM_interval 
     | _ -> failwith "prodIdxToNonTerminal: bad production index"
 
-let _fsyacc_endOfInputTag = 11 
-let _fsyacc_tagOfErrorTerminal = 9
+let _fsyacc_endOfInputTag = 14 
+let _fsyacc_tagOfErrorTerminal = 12
 
 // This function gets the name of a token as a string
 let token_to_string (t:token) = 
   match t with 
   | STAR _ -> "STAR" 
   | PLUS _ -> "PLUS" 
+  | MINUS _ -> "MINUS" 
   | QUESTION _ -> "QUESTION" 
   | UNION _ -> "UNION" 
   | LPAREN _ -> "LPAREN" 
+  | RSPAREN _ -> "RSPAREN" 
+  | LSPAREN _ -> "LSPAREN" 
   | RPAREN _ -> "RPAREN" 
   | EOF _ -> "EOF" 
   | SPECIALCHAR _ -> "SPECIALCHAR" 
@@ -108,25 +136,28 @@ let _fsyacc_dataOfToken (t:token) =
   match t with 
   | STAR _fsyacc_x -> Microsoft.FSharp.Core.Operators.box _fsyacc_x 
   | PLUS _fsyacc_x -> Microsoft.FSharp.Core.Operators.box _fsyacc_x 
+  | MINUS _fsyacc_x -> Microsoft.FSharp.Core.Operators.box _fsyacc_x 
   | QUESTION _fsyacc_x -> Microsoft.FSharp.Core.Operators.box _fsyacc_x 
   | UNION _fsyacc_x -> Microsoft.FSharp.Core.Operators.box _fsyacc_x 
   | LPAREN _fsyacc_x -> Microsoft.FSharp.Core.Operators.box _fsyacc_x 
+  | RSPAREN _fsyacc_x -> Microsoft.FSharp.Core.Operators.box _fsyacc_x 
+  | LSPAREN _fsyacc_x -> Microsoft.FSharp.Core.Operators.box _fsyacc_x 
   | RPAREN _fsyacc_x -> Microsoft.FSharp.Core.Operators.box _fsyacc_x 
   | EOF _fsyacc_x -> Microsoft.FSharp.Core.Operators.box _fsyacc_x 
   | SPECIALCHAR _fsyacc_x -> Microsoft.FSharp.Core.Operators.box _fsyacc_x 
   | CHAR _fsyacc_x -> Microsoft.FSharp.Core.Operators.box _fsyacc_x 
-let _fsyacc_gotos = [| 0us;65535us;7us;65535us;0us;1us;1us;5us;2us;3us;3us;5us;5us;5us;6us;5us;10us;6us;|]
-let _fsyacc_sparseGotoTableRowOffsets = [|0us;1us;|]
-let _fsyacc_stateToProdIdxsTableElements = [| 1us;0us;6us;0us;2us;3us;4us;5us;6us;1us;1us;6us;1us;2us;3us;4us;5us;6us;1us;1us;6us;2us;3us;4us;5us;5us;6us;6us;2us;3us;4us;5us;6us;6us;1us;2us;1us;3us;1us;4us;1us;6us;1us;7us;1us;8us;|]
-let _fsyacc_stateToProdIdxsTableRowOffsets = [|0us;2us;9us;11us;18us;20us;27us;34us;36us;38us;40us;42us;44us;|]
-let _fsyacc_action_rows = 13
-let _fsyacc_actionTableElements = [|3us;32768us;4us;2us;7us;12us;8us;11us;7us;49152us;0us;7us;1us;8us;2us;9us;3us;10us;4us;2us;7us;12us;8us;11us;3us;32768us;4us;2us;7us;12us;8us;11us;8us;32768us;0us;7us;1us;8us;2us;9us;3us;10us;4us;2us;5us;4us;7us;12us;8us;11us;0us;16385us;7us;16389us;0us;7us;1us;8us;2us;9us;3us;10us;4us;2us;7us;12us;8us;11us;6us;16390us;0us;7us;1us;8us;2us;9us;4us;2us;7us;12us;8us;11us;0us;16386us;0us;16387us;0us;16388us;3us;32768us;4us;2us;7us;12us;8us;11us;0us;16391us;0us;16392us;|]
-let _fsyacc_actionTableRowOffsets = [|0us;4us;12us;16us;25us;26us;34us;41us;42us;43us;44us;48us;49us;|]
-let _fsyacc_reductionSymbolCounts = [|1us;3us;2us;2us;2us;2us;3us;1us;1us;|]
-let _fsyacc_productionToNonTerminalTable = [|0us;1us;1us;1us;1us;1us;1us;1us;1us;|]
-let _fsyacc_immediateActions = [|65535us;65535us;65535us;65535us;16385us;65535us;65535us;16386us;16387us;16388us;65535us;16391us;16392us;|]
+let _fsyacc_gotos = [| 0us;65535us;7us;65535us;0us;1us;1us;8us;2us;3us;3us;8us;8us;8us;9us;8us;13us;9us;4us;65535us;5us;6us;16us;17us;18us;19us;20us;21us;4us;65535us;5us;16us;16us;16us;18us;16us;20us;16us;|]
+let _fsyacc_sparseGotoTableRowOffsets = [|0us;1us;9us;14us;|]
+let _fsyacc_stateToProdIdxsTableElements = [| 1us;0us;6us;0us;3us;4us;5us;6us;7us;1us;1us;6us;1us;3us;4us;5us;6us;7us;1us;1us;1us;2us;1us;2us;1us;2us;6us;3us;4us;5us;6us;6us;7us;6us;3us;4us;5us;6us;7us;7us;1us;3us;1us;4us;1us;5us;1us;7us;1us;8us;1us;9us;2us;10us;13us;1us;10us;4us;11us;14us;16us;17us;1us;11us;4us;12us;15us;18us;19us;1us;12us;2us;16us;17us;1us;16us;1us;17us;2us;18us;19us;1us;18us;1us;19us;|]
+let _fsyacc_stateToProdIdxsTableRowOffsets = [|0us;2us;9us;11us;18us;20us;22us;24us;26us;33us;40us;42us;44us;46us;48us;50us;52us;55us;57us;62us;64us;69us;71us;74us;76us;78us;81us;83us;|]
+let _fsyacc_action_rows = 28
+let _fsyacc_actionTableElements = [|4us;32768us;5us;2us;7us;5us;10us;15us;11us;14us;8us;49152us;0us;10us;1us;11us;3us;12us;4us;13us;5us;2us;7us;5us;10us;15us;11us;14us;4us;32768us;5us;2us;7us;5us;10us;15us;11us;14us;9us;32768us;0us;10us;1us;11us;3us;12us;4us;13us;5us;2us;7us;5us;8us;4us;10us;15us;11us;14us;0us;16385us;2us;32768us;10us;20us;11us;18us;1us;32768us;6us;7us;0us;16386us;8us;16390us;0us;10us;1us;11us;3us;12us;4us;13us;5us;2us;7us;5us;10us;15us;11us;14us;7us;16391us;0us;10us;1us;11us;3us;12us;5us;2us;7us;5us;10us;15us;11us;14us;0us;16387us;0us;16388us;0us;16389us;4us;32768us;5us;2us;7us;5us;10us;15us;11us;14us;0us;16392us;0us;16393us;2us;16397us;10us;20us;11us;18us;0us;16394us;3us;16398us;2us;22us;10us;20us;11us;18us;0us;16395us;3us;16399us;2us;25us;10us;20us;11us;18us;0us;16396us;2us;32768us;10us;24us;11us;23us;0us;16400us;0us;16401us;2us;32768us;10us;27us;11us;26us;0us;16402us;0us;16403us;|]
+let _fsyacc_actionTableRowOffsets = [|0us;5us;14us;19us;29us;30us;33us;35us;36us;45us;53us;54us;55us;56us;61us;62us;63us;66us;67us;71us;72us;76us;77us;80us;81us;82us;85us;86us;|]
+let _fsyacc_reductionSymbolCounts = [|1us;3us;3us;2us;2us;2us;2us;3us;1us;1us;2us;2us;2us;1us;1us;1us;3us;3us;3us;3us;|]
+let _fsyacc_productionToNonTerminalTable = [|0us;1us;1us;1us;1us;1us;1us;1us;1us;1us;2us;2us;2us;2us;2us;2us;3us;3us;3us;3us;|]
+let _fsyacc_immediateActions = [|65535us;65535us;65535us;65535us;16385us;65535us;65535us;16386us;65535us;65535us;16387us;16388us;16389us;65535us;16392us;16393us;65535us;16394us;65535us;16395us;65535us;16396us;65535us;16400us;16401us;65535us;16402us;16403us;|]
 let _fsyacc_reductions = lazy [|
-# 129 "RegexParser.fs"
+# 160 "RegexParser.fs"
         (fun (parseState : FSharp.Text.Parsing.IParseState) ->
             let _1 = parseState.GetInput(1) :?> AbSyn.Exp in
             Microsoft.FSharp.Core.Operators.box
@@ -135,7 +166,7 @@ let _fsyacc_reductions = lazy [|
                       raise (FSharp.Text.Parsing.Accept(Microsoft.FSharp.Core.Operators.box _1))
                    )
                  : 'gentype__startexpr));
-# 138 "RegexParser.fs"
+# 169 "RegexParser.fs"
         (fun (parseState : FSharp.Text.Parsing.IParseState) ->
             let _1 = parseState.GetInput(1) :?> Position in
             let _2 = parseState.GetInput(2) :?> AbSyn.Exp in
@@ -143,36 +174,25 @@ let _fsyacc_reductions = lazy [|
             Microsoft.FSharp.Core.Operators.box
                 (
                    (
-# 26 "RegexParser.fsp"
-                                                     _2 
-                   )
-# 26 "RegexParser.fsp"
-                 : AbSyn.Exp));
-# 151 "RegexParser.fs"
-        (fun (parseState : FSharp.Text.Parsing.IParseState) ->
-            let _1 = parseState.GetInput(1) :?> AbSyn.Exp in
-            let _2 = parseState.GetInput(2) :?> Position in
-            Microsoft.FSharp.Core.Operators.box
-                (
-                   (
 # 27 "RegexParser.fsp"
-                                                     Star (_1, _2) 
+                                                        _2 
                    )
 # 27 "RegexParser.fsp"
                  : AbSyn.Exp));
-# 163 "RegexParser.fs"
+# 182 "RegexParser.fs"
         (fun (parseState : FSharp.Text.Parsing.IParseState) ->
-            let _1 = parseState.GetInput(1) :?> AbSyn.Exp in
-            let _2 = parseState.GetInput(2) :?> Position in
+            let _1 = parseState.GetInput(1) :?> Position in
+            let _2 = parseState.GetInput(2) :?> AbSyn.ValidInterval list in
+            let _3 = parseState.GetInput(3) :?> Position in
             Microsoft.FSharp.Core.Operators.box
                 (
                    (
 # 28 "RegexParser.fsp"
-                                                     Plus (_1, _2) 
+                                                        Intervals (_2, _1) 
                    )
 # 28 "RegexParser.fsp"
                  : AbSyn.Exp));
-# 175 "RegexParser.fs"
+# 195 "RegexParser.fs"
         (fun (parseState : FSharp.Text.Parsing.IParseState) ->
             let _1 = parseState.GetInput(1) :?> AbSyn.Exp in
             let _2 = parseState.GetInput(2) :?> Position in
@@ -180,23 +200,47 @@ let _fsyacc_reductions = lazy [|
                 (
                    (
 # 29 "RegexParser.fsp"
-                                                     Question (_1, _2) 
+                                                        Star (_1, _2) 
                    )
 # 29 "RegexParser.fsp"
                  : AbSyn.Exp));
-# 187 "RegexParser.fs"
+# 207 "RegexParser.fs"
+        (fun (parseState : FSharp.Text.Parsing.IParseState) ->
+            let _1 = parseState.GetInput(1) :?> AbSyn.Exp in
+            let _2 = parseState.GetInput(2) :?> Position in
+            Microsoft.FSharp.Core.Operators.box
+                (
+                   (
+# 30 "RegexParser.fsp"
+                                                        Plus (_1, _2) 
+                   )
+# 30 "RegexParser.fsp"
+                 : AbSyn.Exp));
+# 219 "RegexParser.fs"
+        (fun (parseState : FSharp.Text.Parsing.IParseState) ->
+            let _1 = parseState.GetInput(1) :?> AbSyn.Exp in
+            let _2 = parseState.GetInput(2) :?> Position in
+            Microsoft.FSharp.Core.Operators.box
+                (
+                   (
+# 31 "RegexParser.fsp"
+                                                        Question (_1, _2) 
+                   )
+# 31 "RegexParser.fsp"
+                 : AbSyn.Exp));
+# 231 "RegexParser.fs"
         (fun (parseState : FSharp.Text.Parsing.IParseState) ->
             let _1 = parseState.GetInput(1) :?> AbSyn.Exp in
             let _2 = parseState.GetInput(2) :?> AbSyn.Exp in
             Microsoft.FSharp.Core.Operators.box
                 (
                    (
-# 30 "RegexParser.fsp"
-                                                     Concat (_1, _2) 
+# 32 "RegexParser.fsp"
+                                                        Concat (_1, _2) 
                    )
-# 30 "RegexParser.fsp"
+# 32 "RegexParser.fsp"
                  : AbSyn.Exp));
-# 199 "RegexParser.fs"
+# 243 "RegexParser.fs"
         (fun (parseState : FSharp.Text.Parsing.IParseState) ->
             let _1 = parseState.GetInput(1) :?> AbSyn.Exp in
             let _2 = parseState.GetInput(2) :?> Position in
@@ -204,35 +248,156 @@ let _fsyacc_reductions = lazy [|
             Microsoft.FSharp.Core.Operators.box
                 (
                    (
-# 31 "RegexParser.fsp"
-                                                     Union (_1, _3, _2) 
+# 33 "RegexParser.fsp"
+                                                        Union (_1, _3, _2) 
                    )
-# 31 "RegexParser.fsp"
+# 33 "RegexParser.fsp"
                  : AbSyn.Exp));
-# 212 "RegexParser.fs"
+# 256 "RegexParser.fs"
         (fun (parseState : FSharp.Text.Parsing.IParseState) ->
             let _1 = parseState.GetInput(1) :?> char*Position in
             Microsoft.FSharp.Core.Operators.box
                 (
                    (
-# 32 "RegexParser.fsp"
-                                                     Char _1 
+# 34 "RegexParser.fsp"
+                                                        Char _1 
                    )
-# 32 "RegexParser.fsp"
+# 34 "RegexParser.fsp"
                  : AbSyn.Exp));
-# 223 "RegexParser.fs"
+# 267 "RegexParser.fs"
         (fun (parseState : FSharp.Text.Parsing.IParseState) ->
             let _1 = parseState.GetInput(1) :?> string*Position in
             Microsoft.FSharp.Core.Operators.box
                 (
                    (
-# 33 "RegexParser.fsp"
-                                                     Char ((unpackSpecialChar _1), (snd _1)) 
+# 35 "RegexParser.fsp"
+                                                        Char ((unpackSpecialChar _1), (snd _1)) 
                    )
-# 33 "RegexParser.fsp"
+# 35 "RegexParser.fsp"
                  : AbSyn.Exp));
+# 278 "RegexParser.fs"
+        (fun (parseState : FSharp.Text.Parsing.IParseState) ->
+            let _1 = parseState.GetInput(1) :?> AbSyn.ValidInterval in
+            let _2 = parseState.GetInput(2) :?> AbSyn.ValidInterval list in
+            Microsoft.FSharp.Core.Operators.box
+                (
+                   (
+# 39 "RegexParser.fsp"
+                                                        _1 :: _2
+                   )
+# 39 "RegexParser.fsp"
+                 : AbSyn.ValidInterval list));
+# 290 "RegexParser.fs"
+        (fun (parseState : FSharp.Text.Parsing.IParseState) ->
+            let _1 = parseState.GetInput(1) :?> char*Position in
+            let _2 = parseState.GetInput(2) :?> AbSyn.ValidInterval list in
+            Microsoft.FSharp.Core.Operators.box
+                (
+                   (
+# 40 "RegexParser.fsp"
+                                                         (SingleChar (fst _1))::_2 
+                   )
+# 40 "RegexParser.fsp"
+                 : AbSyn.ValidInterval list));
+# 302 "RegexParser.fs"
+        (fun (parseState : FSharp.Text.Parsing.IParseState) ->
+            let _1 = parseState.GetInput(1) :?> string*Position in
+            let _2 = parseState.GetInput(2) :?> AbSyn.ValidInterval list in
+            Microsoft.FSharp.Core.Operators.box
+                (
+                   (
+# 41 "RegexParser.fsp"
+                                                         (SingleChar (unpackSpecialChar _1))::_2 
+                   )
+# 41 "RegexParser.fsp"
+                 : AbSyn.ValidInterval list));
+# 314 "RegexParser.fs"
+        (fun (parseState : FSharp.Text.Parsing.IParseState) ->
+            let _1 = parseState.GetInput(1) :?> AbSyn.ValidInterval in
+            Microsoft.FSharp.Core.Operators.box
+                (
+                   (
+# 42 "RegexParser.fsp"
+                                                        [_1]
+                   )
+# 42 "RegexParser.fsp"
+                 : AbSyn.ValidInterval list));
+# 325 "RegexParser.fs"
+        (fun (parseState : FSharp.Text.Parsing.IParseState) ->
+            let _1 = parseState.GetInput(1) :?> char*Position in
+            Microsoft.FSharp.Core.Operators.box
+                (
+                   (
+# 43 "RegexParser.fsp"
+                                                         [SingleChar (fst _1)] 
+                   )
+# 43 "RegexParser.fsp"
+                 : AbSyn.ValidInterval list));
+# 336 "RegexParser.fs"
+        (fun (parseState : FSharp.Text.Parsing.IParseState) ->
+            let _1 = parseState.GetInput(1) :?> string*Position in
+            Microsoft.FSharp.Core.Operators.box
+                (
+                   (
+# 44 "RegexParser.fsp"
+                                                         [SingleChar (unpackSpecialChar _1)] 
+                   )
+# 44 "RegexParser.fsp"
+                 : AbSyn.ValidInterval list));
+# 347 "RegexParser.fs"
+        (fun (parseState : FSharp.Text.Parsing.IParseState) ->
+            let _1 = parseState.GetInput(1) :?> char*Position in
+            let _2 = parseState.GetInput(2) :?> Position in
+            let _3 = parseState.GetInput(3) :?> char*Position in
+            Microsoft.FSharp.Core.Operators.box
+                (
+                   (
+# 46 "RegexParser.fsp"
+                                                                 Interval ((fst _1), (fst _3)) 
+                   )
+# 46 "RegexParser.fsp"
+                 : AbSyn.ValidInterval));
+# 360 "RegexParser.fs"
+        (fun (parseState : FSharp.Text.Parsing.IParseState) ->
+            let _1 = parseState.GetInput(1) :?> char*Position in
+            let _2 = parseState.GetInput(2) :?> Position in
+            let _3 = parseState.GetInput(3) :?> string*Position in
+            Microsoft.FSharp.Core.Operators.box
+                (
+                   (
+# 47 "RegexParser.fsp"
+                                                                 Interval ((fst _1), (unpackSpecialChar _3)) 
+                   )
+# 47 "RegexParser.fsp"
+                 : AbSyn.ValidInterval));
+# 373 "RegexParser.fs"
+        (fun (parseState : FSharp.Text.Parsing.IParseState) ->
+            let _1 = parseState.GetInput(1) :?> string*Position in
+            let _2 = parseState.GetInput(2) :?> Position in
+            let _3 = parseState.GetInput(3) :?> char*Position in
+            Microsoft.FSharp.Core.Operators.box
+                (
+                   (
+# 48 "RegexParser.fsp"
+                                                                 Interval ((unpackSpecialChar _1), (fst _3)) 
+                   )
+# 48 "RegexParser.fsp"
+                 : AbSyn.ValidInterval));
+# 386 "RegexParser.fs"
+        (fun (parseState : FSharp.Text.Parsing.IParseState) ->
+            let _1 = parseState.GetInput(1) :?> string*Position in
+            let _2 = parseState.GetInput(2) :?> Position in
+            let _3 = parseState.GetInput(3) :?> string*Position in
+            Microsoft.FSharp.Core.Operators.box
+                (
+                   (
+# 49 "RegexParser.fsp"
+                                                                 Interval ((unpackSpecialChar _1), (unpackSpecialChar _3)) 
+                   )
+# 49 "RegexParser.fsp"
+                 : AbSyn.ValidInterval));
 |]
-# 235 "RegexParser.fs"
+# 400 "RegexParser.fs"
 let tables : FSharp.Text.Parsing.Tables<_> = 
   { reductions = _fsyacc_reductions.Value;
     endOfInputTag = _fsyacc_endOfInputTag;
@@ -251,7 +416,7 @@ let tables : FSharp.Text.Parsing.Tables<_> =
                               match parse_error_rich with 
                               | Some f -> f ctxt
                               | None -> parse_error ctxt.Message);
-    numTerminals = 12;
+    numTerminals = 15;
     productionToNonTerminalTable = _fsyacc_productionToNonTerminalTable  }
 let engine lexer lexbuf startState = tables.Interpret(lexer, lexbuf, startState)
 let expr lexer lexbuf : AbSyn.Exp =

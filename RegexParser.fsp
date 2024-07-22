@@ -11,26 +11,41 @@ let unpackSpecialChar (s, pos) =
 
 %token <char*Position> CHAR
 %token <string*Position> SPECIALCHAR
-%token <Position> STAR PLUS QUESTION UNION LPAREN RPAREN EOF
+%token <Position> STAR PLUS MINUS QUESTION UNION LPAREN RSPAREN LSPAREN RPAREN EOF
 
-%left UNION
+%left UNION MINUS // I AM UNSURE OF PRECEDENCE LEVEL OF MINUS
 %nonassoc CHAR SPECIALCHAR
 %nonassoc STAR PLUS QUESTION
 %nonassoc LPAREN RPAREN
 
 %start expr
 %type <AbSyn.Exp> expr
-
+%type <AbSyn.ValidInterval list> intervals
+%type <AbSyn.ValidInterval> interval // Probably quite a bad type
 %%
 
-expr : LPAREN expr RPAREN     { $2 }
-     | expr STAR              { Star ($1, $2) }
-     | expr PLUS              { Plus ($1, $2) }
-     | expr QUESTION          { Question ($1, $2) }
-     | expr expr              { Concat ($1, $2) }
-     | expr UNION expr        { Union ($1, $3, $2) }
-     | CHAR                   { Char $1 }
-     | SPECIALCHAR            { Char ((unpackSpecialChar $1), (snd $1)) }
+expr : LPAREN expr RPAREN        { $2 }
+     | LSPAREN intervals RSPAREN { Intervals ($2, $1) }
+     | expr STAR                 { Star ($1, $2) }
+     | expr PLUS                 { Plus ($1, $2) }
+     | expr QUESTION             { Question ($1, $2) }
+     | expr expr                 { Concat ($1, $2) }
+     | expr UNION expr           { Union ($1, $3, $2) }
+     | CHAR                      { Char $1 }
+     | SPECIALCHAR               { Char ((unpackSpecialChar $1), (snd $1)) }
 ;
 
+// [a-A] charIntervals
+intervals : interval intervals    {$1 :: $2}
+          | CHAR intervals        { (SingleChar (fst $1))::$2 }
+          | SPECIALCHAR intervals { (SingleChar (unpackSpecialChar $1))::$2 }
+          | interval              {[$1]}
+          | CHAR                  { [SingleChar (fst $1)] }
+          | SPECIALCHAR           { [SingleChar (unpackSpecialChar $1)] }
+;
+interval : CHAR MINUS CHAR                { Interval ((fst $1), (fst $3)) }
+         | CHAR MINUS SPECIALCHAR         { Interval ((fst $1), (unpackSpecialChar $3)) }
+         | SPECIALCHAR MINUS CHAR         { Interval ((unpackSpecialChar $1), (fst $3)) }
+         | SPECIALCHAR MINUS SPECIALCHAR  { Interval ((unpackSpecialChar $1), (unpackSpecialChar $3)) }
+;
 %%

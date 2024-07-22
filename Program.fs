@@ -75,59 +75,81 @@ open RegexNFA
 // DrawFiniteAutomata.generateDotFileDFA regexMinimizeddotFile regexMinimized
 // DrawFiniteAutomata.runGraphviz regexMinimizeddotFile regexMinimizedpngFile
 
-let dfaToBeMin =
-  let a = makeDFASymbol 'a'
-  let b = makeDFASymbol 'b'
-  let c = makeDFASymbol 'c'
-  let s1 = NonAccepting (StrId "S1")
-  let s2 = Accepting (StrId "S2")
-  let s3 = Accepting (StrId "S3")
-  let s4 = NonAccepting (StrId "S4")
-  let s5 = Accepting (StrId "S5")
-  let s6 = NonAccepting (StrId "S6")
-  //Map<(State * DFASymbol), State>
-  let transitions = Map.ofList [((s1, a), s5)
-                               ;((s1, b), s2)
-                               ;((s1, c), s6)
-                               ;((s2, a), s5)
-                               ;((s2, b), s4)
-                               ;((s2, c), s3)
-                               ;((s3, a), s5)
-                               ;((s3, b), s4)
-                               ;((s3, c), s3)
-                               ;((s4, b), s6)
-                               ;((s4, c), s4)
-                               ;((s5, b), s6)
-                               ;((s5, c), s1)
-                               ;((s6, b), s4)
-                               ]
-  {
-    Alphabet = [a;b;c];
-    States = [s1;s2;s3;s4;s5;s6];
-    Start = Start s1; // the state needs to be in states
-    AcceptingStates = [s2;s3;s5]; // Needs to be a subset of States, only include accepting and include all accepting from states
-    Transitions = transitions
-  }
+// let dfaToBeMin =
+//   let a = makeDFASymbol 'a'
+//   let b = makeDFASymbol 'b'
+//   let c = makeDFASymbol 'c'
+//   let s1 = NonAccepting (StrId "S1")
+//   let s2 = Accepting (StrId "S2")
+//   let s3 = Accepting (StrId "S3")
+//   let s4 = NonAccepting (StrId "S4")
+//   let s5 = Accepting (StrId "S5")
+//   let s6 = NonAccepting (StrId "S6")
+//   //Map<(State * DFASymbol), State>
+//   let transitions = Map.ofList [((s1, a), s5)
+//                                ;((s1, b), s2)
+//                                ;((s1, c), s6)
+//                                ;((s2, a), s5)
+//                                ;((s2, b), s4)
+//                                ;((s2, c), s3)
+//                                ;((s3, a), s5)
+//                                ;((s3, b), s4)
+//                                ;((s3, c), s3)
+//                                ;((s4, b), s6)
+//                                ;((s4, c), s4)
+//                                ;((s5, b), s6)
+//                                ;((s5, c), s1)
+//                                ;((s6, b), s4)
+//                                ]
+//   {
+//     Alphabet = [a;b;c];
+//     States = [s1;s2;s3;s4;s5;s6];
+//     Start = Start s1; // the state needs to be in states
+//     AcceptingStates = [s2;s3;s5]; // Needs to be a subset of States, only include accepting and include all accepting from states
+//     Transitions = transitions
+//   }
 
-printfn "IS DFA CORRECT: %A" (checkDFA dfaToBeMin)
+// printfn "IS DFA CORRECT: %A" (checkDFA dfaToBeMin)
 
-let dfaToBeMinDOT = "visualisations/dfaToBeMin.dot"
-let dfaToBeMinPNG = "visualisations/dfaToBeMin.png"
-DrawFiniteAutomata.generateDotFileDFA dfaToBeMinDOT dfaToBeMin
-DrawFiniteAutomata.runGraphviz dfaToBeMinDOT dfaToBeMinPNG
+// let dfaToBeMinDOT = "visualisations/dfaToBeMin.dot"
+// let dfaToBeMinPNG = "visualisations/dfaToBeMin.png"
+// DrawFiniteAutomata.generateDotFileDFA dfaToBeMinDOT dfaToBeMin
+// DrawFiniteAutomata.runGraphviz dfaToBeMinDOT dfaToBeMinPNG
 
-let (dfaToBeMinWithDeadState, deadstate) = introduceDeadState dfaToBeMin
-printfn "IS DFA WITH DEADSTATE CORRECT: %A" (checkDFA dfaToBeMinWithDeadState)
+// let (dfaToBeMinWithDeadState, deadstate) = introduceDeadState dfaToBeMin
+// printfn "IS DFA WITH DEADSTATE CORRECT: %A" (checkDFA dfaToBeMinWithDeadState)
 
-let dfaToBeMinWithDeadStateDOT = "visualisations/dfaToBeMinWithDeadState.dot"
-let dfaToBeMinWithDeadStatePNG = "visualisations/dfaToBeMinWithDeadState.png"
-DrawFiniteAutomata.generateDotFileDFA dfaToBeMinWithDeadStateDOT dfaToBeMinWithDeadState
-DrawFiniteAutomata.runGraphviz dfaToBeMinWithDeadStateDOT dfaToBeMinWithDeadStatePNG
+// let dfaToBeMinWithDeadStateDOT = "visualisations/dfaToBeMinWithDeadState.dot"
+// let dfaToBeMinWithDeadStatePNG = "visualisations/dfaToBeMinWithDeadState.png"
+// DrawFiniteAutomata.generateDotFileDFA dfaToBeMinWithDeadStateDOT dfaToBeMinWithDeadState
+// DrawFiniteAutomata.runGraphviz dfaToBeMinWithDeadStateDOT dfaToBeMinWithDeadStatePNG
 
-let dfaMinimized = minimize dfaToBeMin
-printfn "IS MINIMIZED DFA CORRECT: %A" (checkDFA dfaMinimized)
+// let dfaMinimized = minimize dfaToBeMin
+// printfn "IS MINIMIZED DFA CORRECT: %A" (checkDFA dfaMinimized)
 
-let dfaMinimizedDOT = "visualisations/dfaMinimized.dot"
-let dfaMinimizedPNG = "visualisations/dfaMinimized.png"
-DrawFiniteAutomata.generateDotFileDFA dfaMinimizedDOT dfaMinimized
-DrawFiniteAutomata.runGraphviz dfaMinimizedDOT dfaMinimizedPNG
+// let dfaMinimizedDOT = "visualisations/dfaMinimized.dot"
+// let dfaMinimizedPNG = "visualisations/dfaMinimized.png"
+// DrawFiniteAutomata.generateDotFileDFA dfaMinimizedDOT dfaMinimized
+// DrawFiniteAutomata.runGraphviz dfaMinimizedDOT dfaMinimizedPNG
+
+let parseString (s : string) : AbSyn.Exp =
+    // let untyped_prog = Parser.Prog Lexer.Token <| LexBuffer<_>.FromBytes (Encoding.UTF8.GetBytes s) // added to see output of parser
+    // do printfn "UNTYPED PROG PARSED: %A" untyped_prog
+    // untyped_prog
+    Parser.expr Lexer.Token <| LexBuffer<_>.FromBytes (Encoding.UTF8.GetBytes s)
+
+let regex = "[\.-ab-z1]"
+let parsedRegex = (parseString regex)
+printfn "REGEX: %s PARSED: %A" regex parsedRegex
+let regexNFA = regexToNFA parsedRegex
+let regexDFA = NFAtoDFA regexNFA
+
+let regexNFAdotFile = "visualisations/regexNFA.dot"
+let regexNFApngFile = "visualisations/regexNFA.png"
+DrawFiniteAutomata.generateDotFileNFA regexNFAdotFile regexNFA
+DrawFiniteAutomata.runGraphviz regexNFAdotFile regexNFApngFile
+
+let regexDFAdotFile = "visualisations/regexDFA.dot"
+let regexDFApngFile = "visualisations/regexDFA.png"
+DrawFiniteAutomata.generateDotFileDFA regexDFAdotFile regexDFA
+DrawFiniteAutomata.runGraphviz regexDFAdotFile regexDFApngFile

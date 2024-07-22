@@ -45,9 +45,12 @@ rule Token = parse
   | whitespace   { Token lexbuf }
   | '*'          { Parser.STAR (getPos lexbuf) }
   | '+'          { Parser.PLUS (getPos lexbuf)}
+  | '-'          { Parser.MINUS (getPos lexbuf)}
   | '?'          { Parser.QUESTION (getPos lexbuf) }
   | '|'          { Parser.UNION (getPos lexbuf) }
   | '('          { Parser.LPAREN (getPos lexbuf) }
   | ')'          { Parser.RPAREN (getPos lexbuf) }
+  | '['          { Parser.LSPAREN (getPos lexbuf) }
+  | ']'          { Parser.RSPAREN (getPos lexbuf) }
   | eof          { Parser.EOF (getPos lexbuf) }
   | _            { lexerError lexbuf "Illegal symbol in input" }

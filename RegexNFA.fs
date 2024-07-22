@@ -4,12 +4,22 @@ open AbSyn
 open FiniteAutomata
 
 let mutable stateIDnum = 0
-let newStateName () =
+let newNonAcceptingState () =
   stateIDnum <- stateIDnum + 1
-  "S"+(string stateIDnum)
+  NonAccepting (StrId ("S"+(string stateIDnum)))
 
 // NFA Translation Intermediate
 type NFATransInter = (State list) * NFATransitions * StartState
+
+
+let charTransition (startState : State) (nextState : State) (c : char) : (State * NFASymbol * State) = (startState, NFASymbol c, nextState) 
+
+let intervalTransitions (startState : State) (nextState : State) (c1 : char) (c2 : char) : (State * NFASymbol * State) list =
+  let chars = [for c in c1 .. c2 -> c]
+  if chars.Length = 0 then
+    failwith $"Interval malformed {c1}-{c2}"
+  else
+    List.map (charTransition startState nextState) chars
 
 let rec translateNFA (e : Exp)  (nextState : State) : NFATransInter =
   match e with
@@ -25,10 +35,14 @@ let rec translateNFA (e : Exp)  (nextState : State) : NFATransInter =
       unionNFA e1 e2 nextState
     | Char (c, _) ->
       charNFA c nextState
+    | Intervals (intervals, _) ->
+      intervalsNFA intervals nextState
+      
+      
 
 and charNFA (c : char) (nextState : State) : NFATransInter =
-  let state = NonAccepting (StrId (newStateName ()))
-  ([state], [(state, NFASymbol c, nextState)], Start state)
+  let state = newNonAcceptingState ()
+  ([state], [charTransition state nextState c], Start state)
 
 and concatNFA (s : Exp) (t : Exp) (nextState : State) : NFATransInter =
   let (tStateList, tTransitions, Start tStartState) = translateNFA t nextState
@@ -36,8 +50,8 @@ and concatNFA (s : Exp) (t : Exp) (nextState : State) : NFATransInter =
   (sStateList@tStateList, sTransitions@tTransitions, sStart)
 
 and unionNFA (s : Exp) (t : Exp) (nextState : State) : NFATransInter =
-  let unionStartState = NonAccepting (StrId (newStateName ()))
-  let unionEndState = NonAccepting (StrId (newStateName ()))
+  let unionStartState = newNonAcceptingState ()
+  let unionEndState = newNonAcceptingState ()
 
   let (sStateList, sTransitions, Start sStartState) = translateNFA s unionEndState
   let (tStateList, tTransitions, Start tStartState) = translateNFA t unionEndState
@@ -51,14 +65,14 @@ and unionNFA (s : Exp) (t : Exp) (nextState : State) : NFATransInter =
   (states, transitions, Start unionStartState)
 
 and starNFA (s : Exp) (nextState : State) : NFATransInter =
-  let starState = NonAccepting (StrId (newStateName ()))
+  let starState = newNonAcceptingState ()
   let (sStateList, sTransitions, Start sStartState) = translateNFA s starState
   (starState::sStateList, [(starState, Epsilon, sStartState)]@sTransitions@[(starState, Epsilon, nextState)], Start starState)
 
 // Using the optimized expression from p. 11 in Introduction to Compiler Design by Torben Mogensen
 and plusNFA (s : Exp) (nextState : State) : NFATransInter =
-  let plusState1 = NonAccepting (StrId (newStateName ()))
-  let plusState2 = NonAccepting (StrId (newStateName ()))
+  let plusState1 = newNonAcceptingState ()
+  let plusState2 = newNonAcceptingState ()
   let (sStateList, sTransitions, Start sStartState) = translateNFA s plusState2
   let states = plusState1::plusState2::sStateList
   let transitions = [(plusState1, Epsilon, sStartState)]@sTransitions@[(plusState2, Epsilon, plusState1); (plusState2, Epsilon, nextState)]
@@ -66,8 +80,8 @@ and plusNFA (s : Exp) (nextState : State) : NFATransInter =
 
 // Using that s? <=> (s | epsilon)
 and questionNFA (s : Exp) (nextState : State) : NFATransInter =
-  let questionStartState = NonAccepting (StrId (newStateName ()))
-  let questionEndState = NonAccepting (StrId (newStateName ()))
+  let questionStartState = newNonAcceptingState ()
+  let questionEndState = newNonAcceptingState ()
 
   let (sStateList, sTransitions, Start sStartState) = translateNFA s questionEndState
 
@@ -77,6 +91,16 @@ and questionNFA (s : Exp) (nextState : State) : NFATransInter =
                     @ sTransitions
                     @ [(questionEndState, Epsilon, nextState)]
   (states, transitions, Start questionStartState)
+
+and intervalsNFA (intervals : ValidInterval list) (nextState : State) : NFATransInter =
+  // Make sure everything in intervalsNFA is either an interval or a char
+  let state = newNonAcceptingState ()
+  let transitions = List.fold (fun transitions interval ->
+                                match interval with
+                                  | SingleChar (c) -> (charTransition state nextState c)::transitions
+                                  | Interval (c1, c2) -> (intervalTransitions state nextState c1 c2)@transitions
+                                ) [] intervals
+  ([state], transitions, Start state)
 
 
 let regexToNFA (regex : Exp) : NFA =

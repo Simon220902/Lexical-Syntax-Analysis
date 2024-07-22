@@ -3,9 +3,12 @@ module Parser
 type token = 
   | STAR of (Position)
   | PLUS of (Position)
+  | MINUS of (Position)
   | QUESTION of (Position)
   | UNION of (Position)
   | LPAREN of (Position)
+  | RSPAREN of (Position)
+  | LSPAREN of (Position)
   | RPAREN of (Position)
   | EOF of (Position)
   | SPECIALCHAR of (string*Position)
@@ -13,9 +16,12 @@ type token =
 type tokenId = 
     | TOKEN_STAR
     | TOKEN_PLUS
+    | TOKEN_MINUS
     | TOKEN_QUESTION
     | TOKEN_UNION
     | TOKEN_LPAREN
+    | TOKEN_RSPAREN
+    | TOKEN_LSPAREN
     | TOKEN_RPAREN
     | TOKEN_EOF
     | TOKEN_SPECIALCHAR
@@ -25,6 +31,8 @@ type tokenId =
 type nonTerminalId = 
     | NONTERM__startexpr
     | NONTERM_expr
+    | NONTERM_intervals
+    | NONTERM_interval
 /// This function maps tokens to integer indexes
 val tagOfToken: token -> int
 

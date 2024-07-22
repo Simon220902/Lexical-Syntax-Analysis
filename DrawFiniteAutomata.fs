@@ -15,6 +15,7 @@ let generateDotFile filePath (startState : FA.StartState) (transitions : (FA.Sta
                                                               | None ->
                                                                 Map.add (s1, s2) sym acc
                                                         ) Map.empty transitions
+    // Maybe reduce the transitions to a [...] form if they are over some length k
     let transitions = List.map (fun ((s1, s2), sym) -> (s1, sym, s2)) (Map.toList transitionMap)
     transitions
   let stateToString (state : FA.State) =

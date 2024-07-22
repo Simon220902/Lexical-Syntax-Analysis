@@ -65,7 +65,7 @@ let checkNFA (nfa : NFA) =
   else // Continue
 
   // AcceptingStates should not be empty?
-  if List.length nfa.AcceptingStates = 0 then
+  if nfa.AcceptingStates.Length = 0 then
     printfn "AcceptingStates should not be empty"
     false
   else // Continue
@@ -129,7 +129,7 @@ let checkDFA (dfa : DFA) =
   else
 
   // AcceptingStates should not be empty?
-  if List.length dfa.AcceptingStates = 0 then
+  if dfa.AcceptingStates.Length = 0 then
     printfn "AcceptingStates should not be empty"
     false
   else
@@ -306,9 +306,9 @@ type Group = {
   Transitions: Map<(State*DFASymbol), Group>
 }
 
-let minimize (dfa_ : DFA) : DFA =
+let minimize (dfa : DFA) : DFA =
   // Making move function total
-  let (dfa, deadState) = introduceDeadState dfa_
+  let (dfa, deadState) = introduceDeadState dfa
 
   // Beginning minimization
   let mutable groupCount = 1
@@ -402,4 +402,3 @@ let minimize (dfa_ : DFA) : DFA =
     }
   finalDFA // REMEMBER TO REMOVE DEADSTATE!
 
-  //What do we want to get out of this function? The minimized DFA as well as the state -> Set<State> (original) mapping
