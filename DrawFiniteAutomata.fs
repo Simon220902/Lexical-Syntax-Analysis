@@ -1,29 +1,68 @@
 module DrawFiniteAutomata
 
+open System
 open System.IO
 open System.Diagnostics
 open FiniteAutomata
 module FA = FiniteAutomata
 
-let generateDotFile filePath (startState : FA.StartState) (transitions : (FA.State*string*FA.State) list) (accepting : FA.State list) =
+let generateDotFile filePath (startState : FA.StartState) (transitions : (FA.State*char*FA.State) list) (accepting : FA.State list) =
   let collectEdges transitions =
-    let transitionMap = List.fold (fun acc (s1, sym, s2) ->
-                                                            match Map.tryFind (s1, s2) acc with
-                                                              | Some s ->
-                                                                let s_ = s+","+sym
-                                                                Map.add (s1, s2) s_ acc
-                                                              | None ->
-                                                                Map.add (s1, s2) sym acc
-                                                        ) Map.empty transitions
-    // Maybe reduce the transitions to a [...] form if they are over some length k
-    let transitions = List.map (fun ((s1, s2), sym) -> (s1, sym, s2)) (Map.toList transitionMap)
+    let transitionMap : Map<(State*State), (char list)> = List.fold (fun acc (s1, sym, s2) ->
+                                                                      match Map.tryFind (s1, s2) acc with
+                                                                        | Some s ->
+                                                                          let s_ = sym::s
+                                                                          Map.add (s1, s2) s_ acc
+                                                                        | None ->
+                                                                          Map.add (s1, s2) [sym] acc
+                                                                    ) Map.empty transitions
+    // Reduce the transitions to a [...] form if they are over some length k = 5 (or some other number) (this method is slightly inefficient but I don't care)
+    let commaSeperate (charList : char list) : string = String.Join(",", charList |> List.map string)
+    let groupChars (charList : char list) : string =
+      let charSet = (Set.ofList charList)
+      
+      let group charSet : (char*char) list =
+        
+        let rec makeOneGroup charSet startChar prevChar : (char*char)*Set<char> =
+          printfn "STARTCHAR: %c PREVCHAR: %c CHARSET: %A" startChar prevChar charSet
+          let minChar = Set.minElement charSet
+          let restOfChars = Set.remove minChar charSet
+          if (int prevChar+1) <> (int minChar) then
+            ((startChar, prevChar), charSet)
+          else
+            if Set.count restOfChars > 0 then
+              makeOneGroup restOfChars startChar minChar
+            else ((startChar, minChar), restOfChars)
+        
+        let rec groupHelper groupList charSet =
+          if (Set.count charSet) = 0 then
+            groupList
+          else
+            if (Set.count charSet) = 1 then
+              let lastChar = Set.minElement charSet
+              (lastChar,lastChar)::groupList
+            else
+              let (newGroup, newCharSet) = makeOneGroup (Set.remove (Set.minElement charSet) charSet) (Set.minElement charSet) (Set.minElement charSet)
+              groupHelper (newGroup::groupList) newCharSet
+        
+        groupHelper [] charSet
+      
+      let groupString =
+        let groups = List.fold (fun acc (c1, c2) -> if c1 = c2 then acc+(string c1) else acc+(string c1)+"-"+(string c2)) "" (group charSet)
+        ("["+groups+"]")
+      groupString
+    let k = 5
+    let transitions = List.map (fun ((s1, s2), sym) -> if (List.length sym) > k then (s1, (groupChars sym), s2) else (s1, (commaSeperate sym), s2)) (Map.toList transitionMap)
     transitions
+
+
   let stateToString (state : FA.State) =
     let sid = match state with | Accepting sid  -> sid | NonAccepting sid -> sid
     match sid with
       | NumId n -> string n
       | CharId c -> string c
       | StrId s -> s
+  
   let digraphHeader = "digraph G {\n    rankdir=LR;\n    node [shape = circle];\n    start [shape=point, style=invis];\n"
   let digraphStartArrow start = $"    start -> {stateToString (match start with Start s -> s)};\n"
   let digraphEdgeLine (n1 : FA.State) (sym : string) (n2 : FA.State) = $"    {(stateToString n1)} -> {(stateToString n2)} [label = \"{sym}\"];\n"
@@ -40,16 +79,16 @@ let generateDotFile filePath (startState : FA.StartState) (transitions : (FA.Sta
 
 
 let generateDotFileNFA (filePath : string) (nfa : FA.NFA) =
-  let NFASymbolToString (sym : FA.NFASymbol) =
+  let NFASymbolToChar (sym : FA.NFASymbol) =
     match sym with
-      | NFASymbol s -> string s
-      | Epsilon -> "&epsilon;"
-  let transitions = List.map (fun (s1, sym, s2) -> (s1, (NFASymbolToString sym), s2)) nfa.Transitions
+      | NFASymbol c -> c
+      | Epsilon -> 'ε'
+  let transitions = List.map (fun (s1, sym, s2) -> (s1, (NFASymbolToChar sym), s2)) nfa.Transitions
   generateDotFile filePath nfa.Start transitions nfa.AcceptingStates
 
 let generateDotFileDFA (filePath : string) (dfa : FA.DFA) =
-  let DFASymbolToString (sym : FA.DFASymbol) = match sym with Symbol c -> string c
-  let transitions = Map.foldBack (fun (s1, sym) s2 l -> (s1, (DFASymbolToString sym), s2)::l) dfa.Transitions []
+  let DFASymbolToChar (sym : FA.DFASymbol) = match sym with Symbol c -> c
+  let transitions = Map.foldBack (fun (s1, sym) s2 l -> (s1, (DFASymbolToChar sym), s2)::l) dfa.Transitions []
   generateDotFile filePath dfa.Start transitions dfa.AcceptingStates
 
 let runGraphviz (dotFilePath: string) (outputFilePath: string) =

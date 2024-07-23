@@ -1,5 +1,4 @@
 %{
-
 open AbSyn
 
 let unpackSpecialChar (s, pos) =

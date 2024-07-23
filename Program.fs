@@ -37,43 +37,44 @@ open RegexNFA
 // DrawFiniteAutomata.generateDotFileDFA exampleDFAdotFile dfa1
 // DrawFiniteAutomata.runGraphviz exampleDFAdotFile exampleDFApngFile
 
-// let parseString (s : string) : AbSyn.Exp =
-//     // let untyped_prog = Parser.Prog Lexer.Token <| LexBuffer<_>.FromBytes (Encoding.UTF8.GetBytes s) // added to see output of parser
-//     // do printfn "UNTYPED PROG PARSED: %A" untyped_prog
-//     // untyped_prog
-//     Parser.expr Lexer.Token <| LexBuffer<_>.FromBytes (Encoding.UTF8.GetBytes s)
+let parseString (s : string) : AbSyn.Exp =
+    // let untyped_prog = Parser.Prog Lexer.Token <| LexBuffer<_>.FromBytes (Encoding.UTF8.GetBytes s) // added to see output of parser
+    // do printfn "UNTYPED PROG PARSED: %A" untyped_prog
+    // untyped_prog
+    RegexParser.expr RegexLexer.Token <| LexBuffer<_>.FromBytes (Encoding.UTF8.GetBytes s)
 
 
-// let regex1 =  "(a|b|c)+"
-// let regex2 =  "abc"
-// let regex3 = "((ab|c)?(de)*)"
-// let parsedRegex = (parseString regex3)
-// printfn "REGEX = %s: %A" regex3 parsedRegex
+let regex1 =  "(a|b|c)+"
+let regex2 =  "abc"
+let regex3 = "((ab|c)?(de)*)"
+let regex4 = "[a-zA-Z\_]([a-zA-Z\_0-9]*)"
+let parsedRegex = (parseString regex4)
+printfn "REGEX = %s: %A" regex4 parsedRegex
 
-// let regexNFA = regexToNFA parsedRegex
-// let regexDFA = NFAtoDFA regexNFA
+let regexNFA = regexToNFA parsedRegex
+let regexDFA = NFAtoDFA regexNFA
 
-// let regexNFAdotFile = "visualisations/regexNFA.dot"
-// let regexNFApngFile = "visualisations/regexNFA.png"
-// DrawFiniteAutomata.generateDotFileNFA regexNFAdotFile regexNFA
-// DrawFiniteAutomata.runGraphviz regexNFAdotFile regexNFApngFile
+let regexNFAdotFile = "visualisations/regexNFA.dot"
+let regexNFApngFile = "visualisations/regexNFA.png"
+DrawFiniteAutomata.generateDotFileNFA regexNFAdotFile regexNFA
+DrawFiniteAutomata.runGraphviz regexNFAdotFile regexNFApngFile
 
-// let regexDFAdotFile = "visualisations/regexDFA.dot"
-// let regexDFApngFile = "visualisations/regexDFA.png"
-// DrawFiniteAutomata.generateDotFileDFA regexDFAdotFile regexDFA
-// DrawFiniteAutomata.runGraphviz regexDFAdotFile regexDFApngFile
+let regexDFAdotFile = "visualisations/regexDFA.dot"
+let regexDFApngFile = "visualisations/regexDFA.png"
+DrawFiniteAutomata.generateDotFileDFA regexDFAdotFile regexDFA
+DrawFiniteAutomata.runGraphviz regexDFAdotFile regexDFApngFile
 
-// // Now we can try running the regex via the DFA
-// let exampleStr = "abdedededede" // for "((ab|c)?(de)*)" regex
-// let exampleCharList = [for c in exampleStr -> c]
-// let start = match regexDFA.Start with Start s -> s
-// printfn "Can this RegexDFA parse %s: %A" exampleStr (FiniteAutomata.runDFA start regexDFA exampleCharList)
+// Now we can try running the regex via the DFA
+let exampleStr = "abdedededede" // for "((ab|c)?(de)*)" regex
+let exampleCharList = [for c in exampleStr -> c]
+let start = match regexDFA.Start with Start s -> s
+printfn "Can this RegexDFA parse %s: %A" exampleStr (FiniteAutomata.runDFA start regexDFA exampleCharList)
 
-// let regexMinimized = FiniteAutomata.minimize regexDFA //IT IS NOT FULLY MINIMIZED YET ONLY DEADSTATE AND TOTAL MOVEFUNCTION IMPLEMENTED
-// let regexMinimizeddotFile = "visualisations/regexMinimized.dot"
-// let regexMinimizedpngFile = "visualisations/regexMinimized.png"
-// DrawFiniteAutomata.generateDotFileDFA regexMinimizeddotFile regexMinimized
-// DrawFiniteAutomata.runGraphviz regexMinimizeddotFile regexMinimizedpngFile
+let regexMinimized = FiniteAutomata.minimize regexDFA //IT IS NOT FULLY MINIMIZED YET ONLY DEADSTATE AND TOTAL MOVEFUNCTION IMPLEMENTED
+let regexMinimizeddotFile = "visualisations/regexMinimized.dot"
+let regexMinimizedpngFile = "visualisations/regexMinimized.png"
+DrawFiniteAutomata.generateDotFileDFA regexMinimizeddotFile regexMinimized
+DrawFiniteAutomata.runGraphviz regexMinimizeddotFile regexMinimizedpngFile
 
 // let dfaToBeMin =
 //   let a = makeDFASymbol 'a'
@@ -132,24 +133,24 @@ open RegexNFA
 // DrawFiniteAutomata.generateDotFileDFA dfaMinimizedDOT dfaMinimized
 // DrawFiniteAutomata.runGraphviz dfaMinimizedDOT dfaMinimizedPNG
 
-let parseString (s : string) : AbSyn.Exp =
-    // let untyped_prog = Parser.Prog Lexer.Token <| LexBuffer<_>.FromBytes (Encoding.UTF8.GetBytes s) // added to see output of parser
-    // do printfn "UNTYPED PROG PARSED: %A" untyped_prog
-    // untyped_prog
-    Parser.expr Lexer.Token <| LexBuffer<_>.FromBytes (Encoding.UTF8.GetBytes s)
+// let parseString (s : string) : AbSyn.Exp =
+//     // let untyped_prog = Parser.Prog Lexer.Token <| LexBuffer<_>.FromBytes (Encoding.UTF8.GetBytes s) // added to see output of parser
+//     // do printfn "UNTYPED PROG PARSED: %A" untyped_prog
+//     // untyped_prog
+//     RegexParser.expr RegexLexer.Token <| LexBuffer<_>.FromBytes (Encoding.UTF8.GetBytes s)
 
-let regex = "[\.-ab-z1]"
-let parsedRegex = (parseString regex)
-printfn "REGEX: %s PARSED: %A" regex parsedRegex
-let regexNFA = regexToNFA parsedRegex
-let regexDFA = NFAtoDFA regexNFA
+// let regex = "[\.-ab-z1]"
+// let parsedRegex = (parseString regex)
+// printfn "REGEX: %s PARSED: %A" regex parsedRegex
+// let regexNFA = regexToNFA parsedRegex
+// let regexDFA = NFAtoDFA regexNFA
 
-let regexNFAdotFile = "visualisations/regexNFA.dot"
-let regexNFApngFile = "visualisations/regexNFA.png"
-DrawFiniteAutomata.generateDotFileNFA regexNFAdotFile regexNFA
-DrawFiniteAutomata.runGraphviz regexNFAdotFile regexNFApngFile
+// let regexNFAdotFile = "visualisations/regexNFA.dot"
+// let regexNFApngFile = "visualisations/regexNFA.png"
+// DrawFiniteAutomata.generateDotFileNFA regexNFAdotFile regexNFA
+// DrawFiniteAutomata.runGraphviz regexNFAdotFile regexNFApngFile
 
-let regexDFAdotFile = "visualisations/regexDFA.dot"
-let regexDFApngFile = "visualisations/regexDFA.png"
-DrawFiniteAutomata.generateDotFileDFA regexDFAdotFile regexDFA
-DrawFiniteAutomata.runGraphviz regexDFAdotFile regexDFApngFile
+// let regexDFAdotFile = "visualisations/regexDFA.dot"
+// let regexDFApngFile = "visualisations/regexDFA.png"
+// DrawFiniteAutomata.generateDotFileDFA regexDFAdotFile regexDFA
+// DrawFiniteAutomata.runGraphviz regexDFAdotFile regexDFApngFile

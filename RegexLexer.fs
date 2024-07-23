@@ -1,10 +1,10 @@
 
 # 1 "RegexLexer.fsl"
  
-module Lexer
+module RegexLexer
 open System
 open System.Text
-open Parser
+open RegexParser
 open FSharp.Text.Lexing;;
 
 
@@ -75,12 +75,12 @@ and Token  lexbuf =
   match _fslex_tables.Interpret(0,lexbuf) with
   | 0 -> ( 
 # 43 "RegexLexer.fsl"
-                                   Parser.SPECIALCHAR (Encoding.UTF8.GetString(lexbuf.Lexeme), getPos lexbuf) 
+                                   RegexParser.SPECIALCHAR (Encoding.UTF8.GetString(lexbuf.Lexeme), getPos lexbuf) 
 # 79 "RegexLexer.fs"
           )
   | 1 -> ( 
 # 44 "RegexLexer.fsl"
-                                  Parser.CHAR (Encoding.UTF8.GetString(lexbuf.Lexeme)[0], getPos lexbuf)
+                                  RegexParser.CHAR (Encoding.UTF8.GetString(lexbuf.Lexeme)[0], getPos lexbuf)
 # 84 "RegexLexer.fs"
           )
   | 2 -> ( 
@@ -90,52 +90,52 @@ and Token  lexbuf =
           )
   | 3 -> ( 
 # 46 "RegexLexer.fsl"
-                                  Parser.STAR (getPos lexbuf) 
+                                  RegexParser.STAR (getPos lexbuf) 
 # 94 "RegexLexer.fs"
           )
   | 4 -> ( 
 # 47 "RegexLexer.fsl"
-                                  Parser.PLUS (getPos lexbuf)
+                                  RegexParser.PLUS (getPos lexbuf)
 # 99 "RegexLexer.fs"
           )
   | 5 -> ( 
 # 48 "RegexLexer.fsl"
-                                  Parser.MINUS (getPos lexbuf)
+                                  RegexParser.MINUS (getPos lexbuf)
 # 104 "RegexLexer.fs"
           )
   | 6 -> ( 
 # 49 "RegexLexer.fsl"
-                                  Parser.QUESTION (getPos lexbuf) 
+                                  RegexParser.QUESTION (getPos lexbuf) 
 # 109 "RegexLexer.fs"
           )
   | 7 -> ( 
 # 50 "RegexLexer.fsl"
-                                  Parser.UNION (getPos lexbuf) 
+                                  RegexParser.UNION (getPos lexbuf) 
 # 114 "RegexLexer.fs"
           )
   | 8 -> ( 
 # 51 "RegexLexer.fsl"
-                                  Parser.LPAREN (getPos lexbuf) 
+                                  RegexParser.LPAREN (getPos lexbuf) 
 # 119 "RegexLexer.fs"
           )
   | 9 -> ( 
 # 52 "RegexLexer.fsl"
-                                  Parser.RPAREN (getPos lexbuf) 
+                                  RegexParser.RPAREN (getPos lexbuf) 
 # 124 "RegexLexer.fs"
           )
   | 10 -> ( 
 # 53 "RegexLexer.fsl"
-                                  Parser.LSPAREN (getPos lexbuf) 
+                                  RegexParser.LSPAREN (getPos lexbuf) 
 # 129 "RegexLexer.fs"
           )
   | 11 -> ( 
 # 54 "RegexLexer.fsl"
-                                  Parser.RSPAREN (getPos lexbuf) 
+                                  RegexParser.RSPAREN (getPos lexbuf) 
 # 134 "RegexLexer.fs"
           )
   | 12 -> ( 
 # 55 "RegexLexer.fsl"
-                                  Parser.EOF (getPos lexbuf) 
+                                  RegexParser.EOF (getPos lexbuf) 
 # 139 "RegexLexer.fs"
           )
   | 13 -> ( 

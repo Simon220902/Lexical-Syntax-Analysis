@@ -1,7 +1,7 @@
 
-module Lexer
+module RegexLexer
 open System
 open System.Text
-open Parser
+open RegexParser
 open FSharp.Text.Lexing;;/// Rule Token
 val Token: lexbuf: LexBuffer<char> -> token

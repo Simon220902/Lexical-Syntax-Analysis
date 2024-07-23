@@ -1,8 +1,8 @@
 {
-module Lexer
+module RegexLexer
 open System
 open System.Text
-open Parser
+open RegexParser
 open FSharp.Text.Lexing;;
 
 
@@ -40,17 +40,17 @@ let alphanum = ['0'-'9' 'A'-'Z' 'a'-'z']
 
 
 rule Token = parse
-  | '\\'backslash { Parser.SPECIALCHAR (Encoding.UTF8.GetString(lexbuf.Lexeme), getPos lexbuf) }
-  | alphanum     { Parser.CHAR (Encoding.UTF8.GetString(lexbuf.Lexeme)[0], getPos lexbuf)}
+  | '\\'backslash { RegexParser.SPECIALCHAR (Encoding.UTF8.GetString(lexbuf.Lexeme), getPos lexbuf) }
+  | alphanum     { RegexParser.CHAR (Encoding.UTF8.GetString(lexbuf.Lexeme)[0], getPos lexbuf)}
   | whitespace   { Token lexbuf }
-  | '*'          { Parser.STAR (getPos lexbuf) }
-  | '+'          { Parser.PLUS (getPos lexbuf)}
-  | '-'          { Parser.MINUS (getPos lexbuf)}
-  | '?'          { Parser.QUESTION (getPos lexbuf) }
-  | '|'          { Parser.UNION (getPos lexbuf) }
-  | '('          { Parser.LPAREN (getPos lexbuf) }
-  | ')'          { Parser.RPAREN (getPos lexbuf) }
-  | '['          { Parser.LSPAREN (getPos lexbuf) }
-  | ']'          { Parser.RSPAREN (getPos lexbuf) }
-  | eof          { Parser.EOF (getPos lexbuf) }
+  | '*'          { RegexParser.STAR (getPos lexbuf) }
+  | '+'          { RegexParser.PLUS (getPos lexbuf)}
+  | '-'          { RegexParser.MINUS (getPos lexbuf)}
+  | '?'          { RegexParser.QUESTION (getPos lexbuf) }
+  | '|'          { RegexParser.UNION (getPos lexbuf) }
+  | '('          { RegexParser.LPAREN (getPos lexbuf) }
+  | ')'          { RegexParser.RPAREN (getPos lexbuf) }
+  | '['          { RegexParser.LSPAREN (getPos lexbuf) }
+  | ']'          { RegexParser.RSPAREN (getPos lexbuf) }
+  | eof          { RegexParser.EOF (getPos lexbuf) }
   | _            { lexerError lexbuf "Illegal symbol in input" }
