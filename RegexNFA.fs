@@ -1,12 +1,14 @@
 module RegexNFA
 
-open AbSyn
+open Regex
 open FiniteAutomata
 
+//THE BELOW IS A BIT CURSED
+let mutable prefix = "S"
 let mutable stateIDnum = 0
 let newNonAcceptingState () =
   stateIDnum <- stateIDnum + 1
-  NonAccepting (StrId ("S"+(string stateIDnum)))
+  NonAccepting (StrId (prefix+(string stateIDnum)))
 
 // NFA Translation Intermediate
 type NFATransInter = (State list) * NFATransitions * StartState
@@ -104,13 +106,21 @@ and intervalsNFA (intervals : ValidInterval list) (nextState : State) : NFATrans
 
 
 let regexToNFA (regex : Exp) : NFA =
-  let endState = Accepting (StrId "END")
+  stateIDnum <- 0
+  let endState = Accepting (StrId (if prefix <> "S" then prefix+"_END" else "END"))
   let (states, transitions, startState) = translateNFA regex endState
+
   let alphabet = (List.fold (fun acc (_, sym, _) -> Set.add sym acc) Set.empty transitions) |> Set.remove Epsilon |> Set.toList
   {
     Alphabet = alphabet
-    States = states
+    States = states@[endState]
     Start = startState // the state needs to be in states
     AcceptingStates = [endState] // Needs to be a subset of States, only include accepting and include all accepting from states
     Transitions = transitions
   }
+
+let regexToNFAWithPrefix (prefix_ : string) (regex : Exp) : NFA =
+  prefix <- prefix_
+  let res = regexToNFA regex
+  prefix <- "S" // RESETTTING
+  res

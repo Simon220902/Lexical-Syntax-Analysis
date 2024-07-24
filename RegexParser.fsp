@@ -1,5 +1,5 @@
 %{
-open AbSyn
+open Regex
 
 let unpackSpecialChar (s, pos) =
   match s with
@@ -18,9 +18,9 @@ let unpackSpecialChar (s, pos) =
 %nonassoc LPAREN RPAREN
 
 %start expr
-%type <AbSyn.Exp> expr
-%type <AbSyn.ValidInterval list> intervals
-%type <AbSyn.ValidInterval> interval // Probably quite a bad type
+%type <Regex.Exp> expr
+%type <Regex.ValidInterval list> intervals
+%type <Regex.ValidInterval> interval // Probably quite a bad type
 %%
 
 expr : LPAREN expr RPAREN        { $2 }

@@ -1,0 +1,29 @@
+digraph G {
+    rankdir=LR;
+    node [shape = circle];
+    start [shape=point, style=invis];
+    start -> S1;
+    S1 -> S11 [label = "]"];
+    S1 -> S12 [label = "|"];
+    S1 -> S2 [label = "("];
+    S1 -> S3 [label = ")"];
+    S1 -> S4 [label = "*"];
+    S1 -> S5 [label = "+"];
+    S1 -> S6 [label = "-"];
+    S1 -> S7 [label = "[a-zA-Z0-9]"];
+    S1 -> S8 [label = "?"];
+    S1 -> S9 [label = "["];
+    S1 -> S10 [label = "\\"];
+    S10 -> S13 [label = "[{-~trn[-`:-@ -/]"];
+    S7 [shape = doublecircle];
+    S2 [shape = doublecircle];
+    S9 [shape = doublecircle];
+    S6 [shape = doublecircle];
+    S5 [shape = doublecircle];
+    S8 [shape = doublecircle];
+    S3 [shape = doublecircle];
+    S11 [shape = doublecircle];
+    S13 [shape = doublecircle];
+    S4 [shape = doublecircle];
+    S12 [shape = doublecircle];
+}

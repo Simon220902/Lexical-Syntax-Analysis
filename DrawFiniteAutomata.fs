@@ -17,14 +17,13 @@ let generateDotFile filePath (startState : FA.StartState) (transitions : (FA.Sta
                                                                           Map.add (s1, s2) [sym] acc
                                                                     ) Map.empty transitions
     // Reduce the transitions to a [...] form if they are over some length k = 5 (or some other number) (this method is slightly inefficient but I don't care)
-    let commaSeperate (charList : char list) : string = String.Join(",", charList |> List.map string)
+    let commaSeperate (charList : char list) : string = String.Join(",", charList |> List.map (fun c -> if c = '\\' then "\\\\" else (string c)))
     let groupChars (charList : char list) : string =
       let charSet = (Set.ofList charList)
       
       let group charSet : (char*char) list =
         
         let rec makeOneGroup charSet startChar prevChar : (char*char)*Set<char> =
-          printfn "STARTCHAR: %c PREVCHAR: %c CHARSET: %A" startChar prevChar charSet
           let minChar = Set.minElement charSet
           let restOfChars = Set.remove minChar charSet
           if (int prevChar+1) <> (int minChar) then

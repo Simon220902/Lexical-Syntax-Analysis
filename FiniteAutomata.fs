@@ -191,7 +191,7 @@ let rec epsilonClosure (s : State) (nfa : NFA) (alreadyEncountered : Set<State>)
               alreadyEncountered
               epsilonTransitionsSet
 
-let NFAtoDFA (nfa : NFA) =
+let NFAtoDFAWithStatesMap (nfa : NFA) =
   let startState = match nfa.Start with Start s -> s
   let emptySet : Set<State> = Set.empty
   let initialS = epsilonClosure startState nfa emptySet
@@ -225,13 +225,13 @@ let NFAtoDFA (nfa : NFA) =
     
 
   let startDFAstate = (makeState 1 initialS)
-  let _DFAtoNFAmap : Map<Set<State>, State> = Map.empty |> Map.add initialS startDFAstate
+  let _NFAtoDFAmap : Map<Set<State>, State> = Map.empty |> Map.add initialS startDFAstate
   let checkedStatesDFAStates : Set<Set<State>> = Set.empty
   let uncheckedDFAStates : Set<Set<State>> = Set.singleton initialS
   let DFATransitions : Map<(Set<State>*DFASymbol), Set<State>> = Map.empty // The Set<State> need to be translated into the corresponding DFA state
 
   // So what is it we want to do?
-  let rec accumulateNewStates unchecked checkedStates _DFAtoNFAmap transitions =
+  let rec accumulateNewStates unchecked checkedStates _NFAtoDFAmap transitions =
     // Go through each of the sets in unchecked
     match Set.toList unchecked with
       | stateSet :: sets ->
@@ -239,51 +239,55 @@ let NFAtoDFA (nfa : NFA) =
         let checkedStates = Set.add stateSet checkedStates
         // For each set go through each symbol
         // Go through each symbol in alphabet and find transition (if exists)
-        let (unchecked, transitions, _DFAtoNFAmap) =
+        let (unchecked, transitions, _NFAtoDFAmap) =
             nfa.Alphabet
-            |> List.fold (fun (unchecked, transitions, _DFAtoNFAmap) sym ->
+            |> List.fold (fun (unchecked, transitions, _NFAtoDFAmap) sym ->
                             let s = (statesFromSymbolStateSet stateSet sym)
                             if not (Set.isEmpty s) then
                               // If not in checkedStates , add it to uncheckedDFAStates (it is a set so it does not "matter" if it is already in it)
                               let unchecked =  if not (Set.contains s checkedStates) then Set.add s unchecked else unchecked
-                              let _DFAtoNFAmap = match Map.tryFind s _DFAtoNFAmap with
+                              let _NFAtoDFAmap = match Map.tryFind s _NFAtoDFAmap with
                                                   | None ->
-                                                    Map.add s (makeState ((Map.count _DFAtoNFAmap)+1) s) _DFAtoNFAmap
-                                                  | Some _ -> _DFAtoNFAmap
+                                                    Map.add s (makeState ((Map.count _NFAtoDFAmap)+1) s) _NFAtoDFAmap
+                                                  | Some _ -> _NFAtoDFAmap
                               // () // CURSED!!
                               // Add the transition from the state, to the found one on that symbol.
                               let transitions = Map.add (stateSet, (NFASymboltoDFASymbol sym)) s transitions
 
-                              (unchecked, transitions, _DFAtoNFAmap)
-                            else (unchecked, transitions, _DFAtoNFAmap)
-                          ) (unchecked, transitions, _DFAtoNFAmap)
+                              (unchecked, transitions, _NFAtoDFAmap)
+                            else (unchecked, transitions, _NFAtoDFAmap)
+                          ) (unchecked, transitions, _NFAtoDFAmap)
       
-        accumulateNewStates unchecked checkedStates _DFAtoNFAmap transitions
-      | [] -> (checkedStates, _DFAtoNFAmap, transitions)
+        accumulateNewStates unchecked checkedStates _NFAtoDFAmap transitions
+      | [] -> (checkedStates, _NFAtoDFAmap, transitions)
   
-  let (checkedStatesDFAStates, _DFAtoNFAmap, DFATransitions) = accumulateNewStates uncheckedDFAStates checkedStatesDFAStates _DFAtoNFAmap DFATransitions
+  let (checkedStatesDFAStates, _NFAtoDFAmap, DFATransitions) = accumulateNewStates uncheckedDFAStates checkedStatesDFAStates _NFAtoDFAmap DFATransitions
 
   let actualDFAtransitions = Map.toList DFATransitions
                             |> List.map (fun ((ss1, sym), ss2) ->
-                                         let s1 = match Map.tryFind ss1 _DFAtoNFAmap with Some s -> s | None -> failwith "Could not find stateset in DFAtoNFAmap1"
-                                         let s2 = match Map.tryFind ss2 _DFAtoNFAmap with Some s -> s | None -> failwith "Could not find stateset in DFAtoNFAmap2"
+                                         let s1 = match Map.tryFind ss1 _NFAtoDFAmap with Some s -> s | None -> failwith "Could not find stateset in DFAtoNFAmap1"
+                                         let s2 = match Map.tryFind ss2 _NFAtoDFAmap with Some s -> s | None -> failwith "Could not find stateset in DFAtoNFAmap2"
                                          ((s1, sym), s2))
                             |> Map.ofList
   let actualDFAstates = Set.toList checkedStatesDFAStates
                         |> List.map (fun stateSet ->
-                                      match Map.tryFind stateSet _DFAtoNFAmap with
+                                      match Map.tryFind stateSet _NFAtoDFAmap with
                                         | Some s -> s
                                         | None -> failwith "Could not find stateset in DFAtoNFAmap3")
   let acceptingStates = List.filter (fun s -> match s with Accepting _ -> true | NonAccepting _ -> false) actualDFAstates
   let DFAalphabet = List.map NFASymboltoDFASymbol nfa.Alphabet
-  {
+  let finalDFA = {
     Alphabet = DFAalphabet
     States = actualDFAstates
     Start = Start startDFAstate
     AcceptingStates = acceptingStates
     Transitions = actualDFAtransitions
   }
+  (finalDFA, _NFAtoDFAmap)
 
+let NFAtoDFA (nfa : NFA) =
+  let (finalDFA, _) = NFAtoDFAWithStatesMap nfa
+  finalDFA
 
 let introduceDeadState (dfa : DFA) : DFA*State =
   // Making move function total

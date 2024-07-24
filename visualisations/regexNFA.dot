@@ -2,10 +2,10 @@ digraph G {
     rankdir=LR;
     node [shape = circle];
     start [shape=point, style=invis];
-    start -> S3;
-    S1 -> END [label = "ε"];
-    S1 -> S2 [label = "ε"];
-    S2 -> S1 [label = "[a-z_A-Z0-9]"];
-    S3 -> S1 [label = "[a-z_A-Z]"];
-    END [shape = doublecircle];
+    start -> ABCDE3;
+    ABCDE1 -> ABCDE_END [label = "ε"];
+    ABCDE1 -> ABCDE2 [label = "ε"];
+    ABCDE2 -> ABCDE1 [label = "[a-z_A-Z0-9]"];
+    ABCDE3 -> ABCDE1 [label = "[a-z_A-Z]"];
+    ABCDE_END [shape = doublecircle];
 }

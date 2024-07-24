@@ -5,7 +5,7 @@ open FSharp.Text.Lexing
 open FSharp.Text.Parsing.ParseHelpers
 # 1 "RegexParser.fsp"
 
-open AbSyn
+open Regex
 
 let unpackSpecialChar (s, pos) =
   match s with
@@ -158,7 +158,7 @@ let _fsyacc_immediateActions = [|65535us;65535us;65535us;65535us;16385us;65535us
 let _fsyacc_reductions = lazy [|
 # 159 "RegexParser.fs"
         (fun (parseState : FSharp.Text.Parsing.IParseState) ->
-            let _1 = parseState.GetInput(1) :?> AbSyn.Exp in
+            let _1 = parseState.GetInput(1) :?> Regex.Exp in
             Microsoft.FSharp.Core.Operators.box
                 (
                    (
@@ -168,7 +168,7 @@ let _fsyacc_reductions = lazy [|
 # 168 "RegexParser.fs"
         (fun (parseState : FSharp.Text.Parsing.IParseState) ->
             let _1 = parseState.GetInput(1) :?> Position in
-            let _2 = parseState.GetInput(2) :?> AbSyn.Exp in
+            let _2 = parseState.GetInput(2) :?> Regex.Exp in
             let _3 = parseState.GetInput(3) :?> Position in
             Microsoft.FSharp.Core.Operators.box
                 (
@@ -177,11 +177,11 @@ let _fsyacc_reductions = lazy [|
                                                         _2 
                    )
 # 26 "RegexParser.fsp"
-                 : AbSyn.Exp));
+                 : Regex.Exp));
 # 181 "RegexParser.fs"
         (fun (parseState : FSharp.Text.Parsing.IParseState) ->
             let _1 = parseState.GetInput(1) :?> Position in
-            let _2 = parseState.GetInput(2) :?> AbSyn.ValidInterval list in
+            let _2 = parseState.GetInput(2) :?> Regex.ValidInterval list in
             let _3 = parseState.GetInput(3) :?> Position in
             Microsoft.FSharp.Core.Operators.box
                 (
@@ -190,10 +190,10 @@ let _fsyacc_reductions = lazy [|
                                                         Intervals (_2, _1) 
                    )
 # 27 "RegexParser.fsp"
-                 : AbSyn.Exp));
+                 : Regex.Exp));
 # 194 "RegexParser.fs"
         (fun (parseState : FSharp.Text.Parsing.IParseState) ->
-            let _1 = parseState.GetInput(1) :?> AbSyn.Exp in
+            let _1 = parseState.GetInput(1) :?> Regex.Exp in
             let _2 = parseState.GetInput(2) :?> Position in
             Microsoft.FSharp.Core.Operators.box
                 (
@@ -202,10 +202,10 @@ let _fsyacc_reductions = lazy [|
                                                         Star (_1, _2) 
                    )
 # 28 "RegexParser.fsp"
-                 : AbSyn.Exp));
+                 : Regex.Exp));
 # 206 "RegexParser.fs"
         (fun (parseState : FSharp.Text.Parsing.IParseState) ->
-            let _1 = parseState.GetInput(1) :?> AbSyn.Exp in
+            let _1 = parseState.GetInput(1) :?> Regex.Exp in
             let _2 = parseState.GetInput(2) :?> Position in
             Microsoft.FSharp.Core.Operators.box
                 (
@@ -214,10 +214,10 @@ let _fsyacc_reductions = lazy [|
                                                         Plus (_1, _2) 
                    )
 # 29 "RegexParser.fsp"
-                 : AbSyn.Exp));
+                 : Regex.Exp));
 # 218 "RegexParser.fs"
         (fun (parseState : FSharp.Text.Parsing.IParseState) ->
-            let _1 = parseState.GetInput(1) :?> AbSyn.Exp in
+            let _1 = parseState.GetInput(1) :?> Regex.Exp in
             let _2 = parseState.GetInput(2) :?> Position in
             Microsoft.FSharp.Core.Operators.box
                 (
@@ -226,11 +226,11 @@ let _fsyacc_reductions = lazy [|
                                                         Question (_1, _2) 
                    )
 # 30 "RegexParser.fsp"
-                 : AbSyn.Exp));
+                 : Regex.Exp));
 # 230 "RegexParser.fs"
         (fun (parseState : FSharp.Text.Parsing.IParseState) ->
-            let _1 = parseState.GetInput(1) :?> AbSyn.Exp in
-            let _2 = parseState.GetInput(2) :?> AbSyn.Exp in
+            let _1 = parseState.GetInput(1) :?> Regex.Exp in
+            let _2 = parseState.GetInput(2) :?> Regex.Exp in
             Microsoft.FSharp.Core.Operators.box
                 (
                    (
@@ -238,12 +238,12 @@ let _fsyacc_reductions = lazy [|
                                                         Concat (_1, _2) 
                    )
 # 31 "RegexParser.fsp"
-                 : AbSyn.Exp));
+                 : Regex.Exp));
 # 242 "RegexParser.fs"
         (fun (parseState : FSharp.Text.Parsing.IParseState) ->
-            let _1 = parseState.GetInput(1) :?> AbSyn.Exp in
+            let _1 = parseState.GetInput(1) :?> Regex.Exp in
             let _2 = parseState.GetInput(2) :?> Position in
-            let _3 = parseState.GetInput(3) :?> AbSyn.Exp in
+            let _3 = parseState.GetInput(3) :?> Regex.Exp in
             Microsoft.FSharp.Core.Operators.box
                 (
                    (
@@ -251,7 +251,7 @@ let _fsyacc_reductions = lazy [|
                                                         Union (_1, _3, _2) 
                    )
 # 32 "RegexParser.fsp"
-                 : AbSyn.Exp));
+                 : Regex.Exp));
 # 255 "RegexParser.fs"
         (fun (parseState : FSharp.Text.Parsing.IParseState) ->
             let _1 = parseState.GetInput(1) :?> char*Position in
@@ -262,7 +262,7 @@ let _fsyacc_reductions = lazy [|
                                                         Char _1 
                    )
 # 33 "RegexParser.fsp"
-                 : AbSyn.Exp));
+                 : Regex.Exp));
 # 266 "RegexParser.fs"
         (fun (parseState : FSharp.Text.Parsing.IParseState) ->
             let _1 = parseState.GetInput(1) :?> string*Position in
@@ -273,11 +273,11 @@ let _fsyacc_reductions = lazy [|
                                                         Char ((unpackSpecialChar _1), (snd _1)) 
                    )
 # 34 "RegexParser.fsp"
-                 : AbSyn.Exp));
+                 : Regex.Exp));
 # 277 "RegexParser.fs"
         (fun (parseState : FSharp.Text.Parsing.IParseState) ->
-            let _1 = parseState.GetInput(1) :?> AbSyn.ValidInterval in
-            let _2 = parseState.GetInput(2) :?> AbSyn.ValidInterval list in
+            let _1 = parseState.GetInput(1) :?> Regex.ValidInterval in
+            let _2 = parseState.GetInput(2) :?> Regex.ValidInterval list in
             Microsoft.FSharp.Core.Operators.box
                 (
                    (
@@ -285,11 +285,11 @@ let _fsyacc_reductions = lazy [|
                                                         _1 :: _2
                    )
 # 38 "RegexParser.fsp"
-                 : AbSyn.ValidInterval list));
+                 : Regex.ValidInterval list));
 # 289 "RegexParser.fs"
         (fun (parseState : FSharp.Text.Parsing.IParseState) ->
             let _1 = parseState.GetInput(1) :?> char*Position in
-            let _2 = parseState.GetInput(2) :?> AbSyn.ValidInterval list in
+            let _2 = parseState.GetInput(2) :?> Regex.ValidInterval list in
             Microsoft.FSharp.Core.Operators.box
                 (
                    (
@@ -297,11 +297,11 @@ let _fsyacc_reductions = lazy [|
                                                          (SingleChar (fst _1))::_2 
                    )
 # 39 "RegexParser.fsp"
-                 : AbSyn.ValidInterval list));
+                 : Regex.ValidInterval list));
 # 301 "RegexParser.fs"
         (fun (parseState : FSharp.Text.Parsing.IParseState) ->
             let _1 = parseState.GetInput(1) :?> string*Position in
-            let _2 = parseState.GetInput(2) :?> AbSyn.ValidInterval list in
+            let _2 = parseState.GetInput(2) :?> Regex.ValidInterval list in
             Microsoft.FSharp.Core.Operators.box
                 (
                    (
@@ -309,10 +309,10 @@ let _fsyacc_reductions = lazy [|
                                                          (SingleChar (unpackSpecialChar _1))::_2 
                    )
 # 40 "RegexParser.fsp"
-                 : AbSyn.ValidInterval list));
+                 : Regex.ValidInterval list));
 # 313 "RegexParser.fs"
         (fun (parseState : FSharp.Text.Parsing.IParseState) ->
-            let _1 = parseState.GetInput(1) :?> AbSyn.ValidInterval in
+            let _1 = parseState.GetInput(1) :?> Regex.ValidInterval in
             Microsoft.FSharp.Core.Operators.box
                 (
                    (
@@ -320,7 +320,7 @@ let _fsyacc_reductions = lazy [|
                                                         [_1]
                    )
 # 41 "RegexParser.fsp"
-                 : AbSyn.ValidInterval list));
+                 : Regex.ValidInterval list));
 # 324 "RegexParser.fs"
         (fun (parseState : FSharp.Text.Parsing.IParseState) ->
             let _1 = parseState.GetInput(1) :?> char*Position in
@@ -331,7 +331,7 @@ let _fsyacc_reductions = lazy [|
                                                          [SingleChar (fst _1)] 
                    )
 # 42 "RegexParser.fsp"
-                 : AbSyn.ValidInterval list));
+                 : Regex.ValidInterval list));
 # 335 "RegexParser.fs"
         (fun (parseState : FSharp.Text.Parsing.IParseState) ->
             let _1 = parseState.GetInput(1) :?> string*Position in
@@ -342,7 +342,7 @@ let _fsyacc_reductions = lazy [|
                                                          [SingleChar (unpackSpecialChar _1)] 
                    )
 # 43 "RegexParser.fsp"
-                 : AbSyn.ValidInterval list));
+                 : Regex.ValidInterval list));
 # 346 "RegexParser.fs"
         (fun (parseState : FSharp.Text.Parsing.IParseState) ->
             let _1 = parseState.GetInput(1) :?> char*Position in
@@ -355,7 +355,7 @@ let _fsyacc_reductions = lazy [|
                                                                  Interval ((fst _1), (fst _3)) 
                    )
 # 45 "RegexParser.fsp"
-                 : AbSyn.ValidInterval));
+                 : Regex.ValidInterval));
 # 359 "RegexParser.fs"
         (fun (parseState : FSharp.Text.Parsing.IParseState) ->
             let _1 = parseState.GetInput(1) :?> char*Position in
@@ -368,7 +368,7 @@ let _fsyacc_reductions = lazy [|
                                                                  Interval ((fst _1), (unpackSpecialChar _3)) 
                    )
 # 46 "RegexParser.fsp"
-                 : AbSyn.ValidInterval));
+                 : Regex.ValidInterval));
 # 372 "RegexParser.fs"
         (fun (parseState : FSharp.Text.Parsing.IParseState) ->
             let _1 = parseState.GetInput(1) :?> string*Position in
@@ -381,7 +381,7 @@ let _fsyacc_reductions = lazy [|
                                                                  Interval ((unpackSpecialChar _1), (fst _3)) 
                    )
 # 47 "RegexParser.fsp"
-                 : AbSyn.ValidInterval));
+                 : Regex.ValidInterval));
 # 385 "RegexParser.fs"
         (fun (parseState : FSharp.Text.Parsing.IParseState) ->
             let _1 = parseState.GetInput(1) :?> string*Position in
@@ -394,7 +394,7 @@ let _fsyacc_reductions = lazy [|
                                                                  Interval ((unpackSpecialChar _1), (unpackSpecialChar _3)) 
                    )
 # 48 "RegexParser.fsp"
-                 : AbSyn.ValidInterval));
+                 : Regex.ValidInterval));
 |]
 # 399 "RegexParser.fs"
 let tables : FSharp.Text.Parsing.Tables<_> = 
@@ -418,5 +418,5 @@ let tables : FSharp.Text.Parsing.Tables<_> =
     numTerminals = 15;
     productionToNonTerminalTable = _fsyacc_productionToNonTerminalTable  }
 let engine lexer lexbuf startState = tables.Interpret(lexer, lexbuf, startState)
-let expr lexer lexbuf : AbSyn.Exp =
+let expr lexer lexbuf : Regex.Exp =
     engine lexer lexbuf 0 :?> _
