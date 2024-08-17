@@ -5,6 +5,7 @@ open DrawFiniteAutomata
 open RegexNFA
 open Regex
 open Lexer
+open ContextFreeGrammar
 
 // // let result = FiniteAutomata.readString FiniteAutomata.example FiniteAutomata.S0 (Seq.toList "aab")
 // // printfn "%A" result
@@ -135,11 +136,11 @@ open Lexer
 // DrawFiniteAutomata.generateDotFileDFA dfaMinimizedDOT dfaMinimized
 // DrawFiniteAutomata.runGraphviz dfaMinimizedDOT dfaMinimizedPNG
 
-let parseString (s : string) : Regex.Exp =
-    // let untyped_prog = Parser.Prog Lexer.Token <| LexBuffer<_>.FromBytes (Encoding.UTF8.GetBytes s) // added to see output of parser
-    // do printfn "UNTYPED PROG PARSED: %A" untyped_prog
-    // untyped_prog
-    RegexParser.expr RegexLexer.Token <| LexBuffer<_>.FromBytes (Encoding.UTF8.GetBytes s)
+// let parseString (s : string) : Regex.Exp =
+//     // let untyped_prog = Parser.Prog Lexer.Token <| LexBuffer<_>.FromBytes (Encoding.UTF8.GetBytes s) // added to see output of parser
+//     // do printfn "UNTYPED PROG PARSED: %A" untyped_prog
+//     // untyped_prog
+//     RegexParser.expr RegexLexer.Token <| LexBuffer<_>.FromBytes (Encoding.UTF8.GetBytes s)
 
 // let regex = "[\.-ab-z1]"
 // let parsedRegex = (parseString regex)
@@ -204,86 +205,112 @@ let parseString (s : string) : Regex.Exp =
 // TRYING TO WRITE THE REGEX LEXER FOR MY OWN LIBRARY
 // let whitespace = [' ' '\t' '\r' '\n']+
 // let backslash = [' '-'/' ':'-'@' '['-'`' '{'-'~' 't' 'r' 'n'] // Don't quite know about the last t, r and n?
-let bullshitPos = (0,0)
-let backslashRegex= Concat ((parseString "\\\\"), (parseString "[\ -\/\:-\@\[-\`\{-\~trn]"))
-printfn "BACKSLASH REGEX: %A" backslashRegex
-// let alphanum = ['0'-'9' 'A'-'Z' 'a'-'z']
-let alphanumRegex = parseString "[0-9A-Za-z]"
-let plusRegex = parseString "\+"
-let minusRegex = parseString    "\-"
-let starRegex = parseString "\*"
-let questionRegex = parseString "\?"
-let unionRegex = parseString "\|"
-let lparenRegex = parseString "\("
-let rparenRegex = parseString "\)"
-let lsparenRegex = parseString "\["
-let rsparenRegex = parseString "\]"
+// let bullshitPos = (0,0)
+// let backslashRegex= Concat ((parseString "\\\\"), (parseString "[\ -\/\:-\@\[-\`\{-\~trn]"))
+// printfn "BACKSLASH REGEX: %A" backslashRegex
+// // let alphanum = ['0'-'9' 'A'-'Z' 'a'-'z']
+// let alphanumRegex = parseString "[0-9A-Za-z]"
+// let plusRegex = parseString "\+"
+// let minusRegex = parseString    "\-"
+// let starRegex = parseString "\*"
+// let questionRegex = parseString "\?"
+// let unionRegex = parseString "\|"
+// let lparenRegex = parseString "\("
+// let rparenRegex = parseString "\)"
+// let lsparenRegex = parseString "\["
+// let rsparenRegex = parseString "\]"
 
 
-let makeSpecialToken (s : string) = RegexParser.SPECIALCHAR (s, bullshitPos)
-let makeCharToken (s : string) = RegexParser.CHAR (s[0], bullshitPos)
-let makeStarToken () = RegexParser.STAR (bullshitPos)
-let makePlusToken () = RegexParser.PLUS (bullshitPos)
-let makeMinusToken () = RegexParser.MINUS (bullshitPos)
-let makeQuestionToken () = RegexParser.QUESTION (bullshitPos)
-let makeUnionToken () = RegexParser.UNION (bullshitPos)
-let makeLparenToken () = RegexParser.LPAREN (bullshitPos)
-let makeRparenToken () = RegexParser.RPAREN (bullshitPos)
-let makeLsparenToken () = RegexParser.LSPAREN (bullshitPos)
-let makeRsparenToken () = RegexParser.RSPAREN (bullshitPos)
+// let makeSpecialToken (s : string) = RegexParser.SPECIALCHAR (s, bullshitPos)
+// let makeCharToken (s : string) = RegexParser.CHAR (s[0], bullshitPos)
+// let makeStarToken () = RegexParser.STAR (bullshitPos)
+// let makePlusToken () = RegexParser.PLUS (bullshitPos)
+// let makeMinusToken () = RegexParser.MINUS (bullshitPos)
+// let makeQuestionToken () = RegexParser.QUESTION (bullshitPos)
+// let makeUnionToken () = RegexParser.UNION (bullshitPos)
+// let makeLparenToken () = RegexParser.LPAREN (bullshitPos)
+// let makeRparenToken () = RegexParser.RPAREN (bullshitPos)
+// let makeLsparenToken () = RegexParser.LSPAREN (bullshitPos)
+// let makeRsparenToken () = RegexParser.RSPAREN (bullshitPos)
 
-let lexemeDefinitions = [ ("SPECIALCHAR", backslashRegex, FunctionStrArg makeSpecialToken);
-                                                              ("CHAR", alphanumRegex, FunctionStrArg makeCharToken);
-                                                              ("STAR", starRegex, FunctionNoArg makeStarToken);
-                                                              ("PLUS", plusRegex, FunctionNoArg makePlusToken);
-                                                              ("MINUS", minusRegex, FunctionNoArg makeMinusToken);
-                                                              ("QUESTION", questionRegex, FunctionNoArg makeQuestionToken);
-                                                              ("UNION", unionRegex, FunctionNoArg makeUnionToken);
-                                                              ("LPAREN", lparenRegex, FunctionNoArg makeLparenToken);
-                                                              ("RPAREN", rparenRegex, FunctionNoArg makeRparenToken);
-                                                              ("LSPAREN", lsparenRegex, FunctionNoArg makeLsparenToken);
-                                                              ("RSPAREN", rsparenRegex, FunctionNoArg makeRsparenToken)]
-let (lexer, lexerNFA) = makeLexer lexemeDefinitions
-// printfn "LEXER: %A" lexer
-
-
-let lexerNFAdotFile = "visualisations/lexerNFA.dot"
-let lexerNFApngFile = "visualisations/lexerNFA.png"
-DrawFiniteAutomata.generateDotFileNFA lexerNFAdotFile lexerNFA
-DrawFiniteAutomata.runGraphviz lexerNFAdotFile lexerNFApngFile
+// let lexemeDefinitions = [ ("SPECIALCHAR", backslashRegex, FunctionStrArg makeSpecialToken);
+//                                                               ("CHAR", alphanumRegex, FunctionStrArg makeCharToken);
+//                                                               ("STAR", starRegex, FunctionNoArg makeStarToken);
+//                                                               ("PLUS", plusRegex, FunctionNoArg makePlusToken);
+//                                                               ("MINUS", minusRegex, FunctionNoArg makeMinusToken);
+//                                                               ("QUESTION", questionRegex, FunctionNoArg makeQuestionToken);
+//                                                               ("UNION", unionRegex, FunctionNoArg makeUnionToken);
+//                                                               ("LPAREN", lparenRegex, FunctionNoArg makeLparenToken);
+//                                                               ("RPAREN", rparenRegex, FunctionNoArg makeRparenToken);
+//                                                               ("LSPAREN", lsparenRegex, FunctionNoArg makeLsparenToken);
+//                                                               ("RSPAREN", rsparenRegex, FunctionNoArg makeRsparenToken)]
+// let (lexer, lexerNFA) = makeLexer lexemeDefinitions
+// // printfn "LEXER: %A" lexer
 
 
-let (lexerDFA, _) = lexer
-let lexerDFAdotFile = "visualisations/lexerDFA.dot"
-let lexerDFApngFile = "visualisations/lexerDFA.png"
-DrawFiniteAutomata.generateDotFileDFA lexerDFAdotFile lexerDFA
-DrawFiniteAutomata.runGraphviz lexerDFAdotFile lexerDFApngFile
-
-let sample = "[0-9A-Za-z\*]*"//"a+b*c?d|e"
-let tokens = tokenize lexer sample
-printfn "TOKENS: %A" tokens
+// let lexerNFAdotFile = "visualisations/lexerNFA.dot"
+// let lexerNFApngFile = "visualisations/lexerNFA.png"
+// DrawFiniteAutomata.generateDotFileNFA lexerNFAdotFile lexerNFA
+// DrawFiniteAutomata.runGraphviz lexerNFAdotFile lexerNFApngFile
 
 
-// Function to parse a list of tokens
-let parseTokensFromList (tokens: RegexParser.token list) : Regex.Exp =
-  let createLexBuffer () =
-    LexBuffer<_>.FromChars [||] // Empty char array as dummy input
+// let (lexerDFA, _) = lexer
+// let lexerDFAdotFile = "visualisations/lexerDFA.dot"
+// let lexerDFApngFile = "visualisations/lexerDFA.png"
+// DrawFiniteAutomata.generateDotFileDFA lexerDFAdotFile lexerDFA
+// DrawFiniteAutomata.runGraphviz lexerDFAdotFile lexerDFApngFile
 
-  // Define a lexer function that returns tokens from the list
-  let lexerStub (tokens: RegexParser.token list) =
-    let mutable index = 0
-    fun (lexbuf: LexBuffer<_>) ->
-      if index < tokens.Length then
-        let token = tokens.[index]
-        index <- index + 1
-        token
-      else
-        RegexParser.EOF (0,0)  
+// let sample = "[0-9A-Za-z\*]*"//"a+b*c?d|e"
+// let tokens = tokenize lexer sample
+// printfn "TOKENS: %A" tokens
 
-  let lexbuf = createLexBuffer ()
-  let lex = lexerStub tokens
-  RegexParser.expr lex lexbuf
 
-// Example usage
-let parsedExp = parseTokensFromList tokens
-printfn "Parsed Expression: %A" parsedExp
+// // Function to parse a list of tokens
+// let parseTokensFromList (tokens: RegexParser.token list) : Regex.Exp =
+//   let createLexBuffer () =
+//     LexBuffer<_>.FromChars [||] // Empty char array as dummy input
+
+//   // Define a lexer function that returns tokens from the list
+//   let lexerStub (tokens: RegexParser.token list) =
+//     let mutable index = 0
+//     fun (lexbuf: LexBuffer<_>) ->
+//       if index < tokens.Length then
+//         let token = tokens.[index]
+//         index <- index + 1
+//         token
+//       else
+//         RegexParser.EOF (0,0)  
+
+//   let lexbuf = createLexBuffer ()
+//   let lex = lexerStub tokens
+//   RegexParser.expr lex lexbuf
+
+// // Example usage
+// let parsedExp = parseTokensFromList tokens
+// printfn "Parsed Expression: %A" parsedExp
+
+// Testing out CFG and left factorization (from IPS exam 2023 2 (d))
+type NT = S | A | B
+let alphabet = Set.ofList ['a';'b';'c';'d']
+let nonterminals = Set.ofList [S;A;B]
+let productions : Map<NT, (Symbol<char, NT> list) list> = Map.ofList [
+   (S, [[Terminal 'a'; NonTerminal A]])
+  ;(A, [[Terminal 'a'; NonTerminal B; Terminal 'b']])
+  ;(B, [[Terminal 'b'; NonTerminal A; Terminal 'c']
+       ;[Terminal 'b'; NonTerminal A; Terminal 'd']
+       ;[Terminal 'b']
+       ;[Terminal 'c']])]
+let cfg : CFG<char, NT> = {Alphabet = alphabet;
+                           NonTerminals = nonterminals;
+                           StartSymbol = S;
+                           Productions = productions
+                          }
+printfn "CFG: %A" cfg
+
+prettyPrintProductions cfg.Productions
+
+printfn "RUNNING LEFT FACTORIZATION:"
+let cfgLeftFactorized = leftFactorization cfg
+printfn "LEFT FACTORIZED CFG: %A" cfgLeftFactorized
+prettyPrintProductions cfgLeftFactorized.Productions
+// It seems to miss the Prime (B, 1) -> Epsilon (though I think that is one of the steps that I simply ignore?)
