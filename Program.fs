@@ -289,28 +289,72 @@ open ContextFreeGrammar
 // let parsedExp = parseTokensFromList tokens
 // printfn "Parsed Expression: %A" parsedExp
 
-// Testing out CFG and left factorization (from IPS exam 2023 2 (d))
-type NT = S | A | B
-let alphabet = Set.ofList ['a';'b';'c';'d']
-let nonterminals = Set.ofList [S;A;B]
+// Testing out CFG and left factorization (from IPS exam 2023 2.1 (d))
+// type NT = S | A | B
+// let alphabet = Set.ofList ['a';'b';'c';'d']
+// let nonterminals = Set.ofList [S;A;B]
+// let productions : Map<NT, (Symbol<char, NT> list) list> = Map.ofList [
+//    (S, [[Terminal 'a'; NonTerminal A]])
+//   ;(A, [[Terminal 'a'; NonTerminal B; Terminal 'b']])
+//   ;(B, [[Terminal 'b'; NonTerminal A; Terminal 'c']
+//        ;[Terminal 'b'; NonTerminal A; Terminal 'd']
+//        ;[Terminal 'b']
+//        ;[Terminal 'c']])]
+// let cfg : CFG<char, NT> = {Alphabet = alphabet;
+//                            NonTerminals = nonterminals;
+//                            StartSymbol = S;
+//                            Productions = productions
+//                           }
+// printfn "CFG: %A" cfg
+
+// prettyPrintProductions cfg.Productions
+
+// printfn "RUNNING LEFT FACTORIZATION:"
+// let cfgLeftFactorized = leftFactorization cfg
+// printfn "LEFT FACTORIZED CFG: %A" cfgLeftFactorized
+// prettyPrintProductions cfgLeftFactorized.Productions
+// It seems to miss the Prime (B, 1) -> Epsilon (though I think that is one of the steps that I simply ignore?)
+
+// TESTING OUT NAIVE NULLABLE FUNCTION
+// Testing out CFG and left factorization (from IPS exam 2023 2.1 (d))
+// let rec naiveNullable (cfg : CFG<'T, 'N>) (p : Symbol<'T, 'N> list) : bool =
+//   match p with
+//     | [ Epsilon ] -> true
+//     | [ Terminal _ ] -> false
+//     | [ NonTerminal N ] ->
+//       List.fold ( fun b p ->
+//                    if b then b
+//                    else (naiveNullable cfg p)
+//                ) false cfg.Productions[N] // THIS WILL FAIL IF N HAS NO PRODUCTIONS BUT THAT IS PROBABLY ALRIGHT
+//     | s :: ss ->
+//       // let b_ = naiveNullable cfg [s]
+//       // let b__ = (naiveNullable cfg ss)
+//       // b_ && b__ // If we have the above code instead of the collected tail recursive statement below we get a stack overflow.
+//       (naiveNullable cfg [s]) && (naiveNullable cfg ss)
+//     | _ -> failwith (sprintf "UNEXPECTED CASE IN NULLABLE! VALUE WAS %A" p)
+
+type NT = S | X | B | A
+let alphabet = Set.ofList ['$';'a';'b';'c']
+let nonterminals = Set.ofList [S;X;A;B]
 let productions : Map<NT, (Symbol<char, NT> list) list> = Map.ofList [
-   (S, [[Terminal 'a'; NonTerminal A]])
-  ;(A, [[Terminal 'a'; NonTerminal B; Terminal 'b']])
-  ;(B, [[Terminal 'b'; NonTerminal A; Terminal 'c']
-       ;[Terminal 'b'; NonTerminal A; Terminal 'd']
-       ;[Terminal 'b']
-       ;[Terminal 'c']])]
+   (S, [[NonTerminal X; Terminal '$']])
+  ;(X, [[Terminal 'a'; NonTerminal B]])
+  ;(B, [[Terminal 'b'; NonTerminal A]
+       ;[Epsilon]])
+  ;(A, [[NonTerminal X; Terminal 'c']])]
 let cfg : CFG<char, NT> = {Alphabet = alphabet;
                            NonTerminals = nonterminals;
                            StartSymbol = S;
                            Productions = productions
                           }
-printfn "CFG: %A" cfg
+// let nulls = List.map (fun p -> (p, naiveNullable cfg p)) (List.map (fun n -> [NonTerminal n]) (Set.toList cfg.NonTerminals))
+// printfn "NULLS:"
+// List.iter (fun (p, b) -> match p with [NonTerminal n] -> printfn "null(%A) = %b" n b | _ -> printfn "WHAT?") nulls
+// THE NAIVE NULLLABLE FUNCTION SEEMS TO WORK
 
-prettyPrintProductions cfg.Productions
+// Now trying the NullableMap function on the same CFG
 
-printfn "RUNNING LEFT FACTORIZATION:"
-let cfgLeftFactorized = leftFactorization cfg
-printfn "LEFT FACTORIZED CFG: %A" cfgLeftFactorized
-prettyPrintProductions cfgLeftFactorized.Productions
-// It seems to miss the Prime (B, 1) -> Epsilon (though I think that is one of the steps that I simply ignore?)
+let nullMap = nullableMap cfg
+printfn "Nullable map:\n%A" nullMap
+let firstMap = firstMap cfg nullMap
+printfn "First map:\n%A" firstMap

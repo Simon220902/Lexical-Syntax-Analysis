@@ -1,6 +1,6 @@
 module ContextFreeGrammar
 
-type Symbol<'T, 'N when 'T : comparison and 'N : comparison> = Terminal of 'T | NonTerminal of 'N
+type Symbol<'T, 'N when 'T : comparison and 'N : comparison> = Terminal of 'T | NonTerminal of 'N | Epsilon
 type CFG<'T, 'N when 'T : comparison and 'N : comparison> = {
     Alphabet : Set<'T>
     NonTerminals : Set<'N>
@@ -34,6 +34,92 @@ let prettyPrintProductions productionMap =
 // 	X -> b1X’ | … | bnX’
 // 	X’ -> a1X’ | … | amX’ | ϵ
 
+// -	Nullable(ϵ)		= true
+// -	Nullable(a)		= false
+// -	Nullable(ab)	= Nullable(a) ∧ Nullable(b), a,b ∈ (⅀ ∪ N )*
+// -	Nullablle(N)	= Nullable(a1) ∨ … ∨ Nullable(an), for all productions of N of form N -> ai, i ∈ {1…n}
+
+let nullableMap (cfg : CFG<'T, 'N>) : Map<'N, bool> =
+  // So here we want to make nullable but with memoization
+  let rec nullable (m : Map<'N, bool>) (p : Symbol<'T, 'N> list) : Map<'N, bool>*bool =
+    match p with
+      | [ Epsilon ] -> (m, true)
+      | [ Terminal _ ] -> (m, false)
+      | [ NonTerminal N ] ->
+        match Map.tryFind N m with
+          | Some b -> (m, b)
+          | None ->
+            let (m_,b_) = List.fold ( fun (m, b) p ->
+                                        if b then (m, b)
+                                        else
+                                          nullable m p
+                                    ) (m, false) cfg.Productions[N] // THIS WILL FAIL IF N HAS NO PRODUCTIONS BUT THAT IS PROBABLY ALRIGHT
+            ((Map.add N b_ m_), b_)
+      | s :: ss ->
+        let (m_, b_) = nullable m [s]
+        let (m__, b__) = nullable m_ ss
+        (m__, b_&&b__)
+      | _ -> failwith (sprintf "UNEXPECTED CASE IN NULLABLE! VALUE WAS %A" p)
+  // Start by finding all productions with ONLY Epsilon and set them to true in the map.
+  // This is necessary to avoid infinite recursion.
+  let m = Map.map (fun n ps ->
+                    // Go through all its productions and if there is a production only with epsilon then set it to true
+                    List.fold (fun b p ->
+                                if b then b
+                                else
+                                  match p with
+                                    | [Epsilon] -> true
+                                    | _ -> false
+                              ) false ps
+                  ) cfg.Productions
+
+  // Now we apply it to all the nonterminals
+  List.fold (fun m p ->
+              let (m_, b) = nullable m p
+              m_
+  ) m (List.map (fun n -> [NonTerminal n]) (Set.toList cfg.NonTerminals))
+
+// -	First(ϵ)	= Ø
+// -	First(a)	= {a}
+// -	First(ab)	= First(a) ∪ First(b),	if Nullable(a)
+//   First(a), 		otherwise 
+// -	First(N)	= First(a1) ∪ … ∪ First(an),
+//   for all productions of N of form N -> ai, i ∈ {1…n}
+
+let firstMap (cfg : CFG<'T, 'N>) (nullableMap : Map<'N, bool>) : Map<'N, Set<'T>> =
+  let nullable (s : Symbol<'T, 'N>) : bool =
+    match s with
+      | Epsilon -> true
+      | Terminal _ -> false
+      | NonTerminal n ->
+        match Map.tryFind n nullableMap with
+          | Some b -> b
+          | None -> failwith (sprintf "NonTerminal %A was not in nullable map." n)
+  let rec first (m : Map<'N, Set<'T>>) (p : Symbol<'T, 'N> list) : Map<'N, Set<'T>>*Set<'T> =
+    match p with
+      | [ Epsilon ] -> (m, Set.empty)
+      | [ Terminal t ] -> (m, Set.singleton t)
+      | [ NonTerminal N ] ->
+        match Map.tryFind N cfg.Productions with
+          | Some ps ->
+            let (m_, f) = List.fold (fun (m, s) p ->
+                                      let (m_, f_) = first m p
+                                      (m_, (Set.union s f_))
+                                    ) (m, Set.empty) ps
+            ((Map.add N f m_), f)
+          | None -> failwith (sprintf "No productions for NonTerminal %A" N)
+      | s::ss ->
+        if nullable s then
+          let (m_, f_) = first m [s]
+          let (m__, f__) = first m_ ss
+          (m__, (Set.union f_ f__))
+        else
+          first m [s]
+      | _ -> failwith (sprintf "Unexpected production in first set %A" p)
+  List.fold (fun m p ->
+              let (m_, _) = first m p
+              m_
+            ) Map.empty (List.map (fun n -> [ NonTerminal n ]) (Set.toList cfg.NonTerminals))
 
 
 // Left factorization
@@ -57,6 +143,7 @@ let leftFactorization (cfg : CFG<'T, 'N>) : CFG<'T, Prime<'N>> =
                                                                       let primeSymbol s = match s with
                                                                                             | NonTerminal n -> NonTerminal (NoPrime n)
                                                                                             | Terminal t -> Terminal t
+                                                                                            | Epsilon -> Epsilon
                                                                       let primedProductions = List.map (List.map primeSymbol) plst
                                                                       (NoPrime nt, primedProductions)
                                                                     )
@@ -76,13 +163,22 @@ let leftFactorization (cfg : CFG<'T, 'N>) : CFG<'T, Prime<'N>> =
     n_
   let rec leftFactorizationStep (cfg : CFG<'T, Prime<'N>>) : CFG<'T, Prime<'N>> =
     let cfg_ = cfg // WE check whether this has changed, if not we return else we do another round? (A bit dangerous)
+    let addProduction m n p =
+      // if p = [] then printfn "!!!!!PRODUCTION WAS EMPTY!!!!!"
+      match Map.tryFind n m with
+        | Some ps -> Map.add n (p::ps) m
+        | None -> Map.add n [p] m
     // SO I should basically generate a new map for each of the symbols (to check which start with the same thing? And if the lists are longer than one then generate a new nonterminal for it and the others we just use no prime
     let prefixMapList = Map.fold (fun prefixMapList nonterminal productions ->
                                                                       // Now we need to run through the productions and take the first thing out of their list and generate a map with them.
                                                                       (nonterminal,
                                                                       List.fold (fun m p ->
                                                                                   match p with
-                                                                                    | [] -> m // THIS SHOULDN'T Be possible? (ADD EPSILON???)
+                                                                                    | [] ->
+                                                                                      match Map.tryFind Epsilon m with // I AM NOT FULLY CERTAIN THIS IS RIGHT? :O Though on the IPS 2023 example it seems to be right.
+                                                                                        | Some v -> m
+                                                                                        | None ->
+                                                                                          Map.add Epsilon [[]] m
                                                                                     | s :: ss ->
                                                                                       match Map.tryFind s m with
                                                                                         | Some v ->
@@ -91,11 +187,9 @@ let leftFactorization (cfg : CFG<'T, 'N>) : CFG<'T, Prime<'N>> =
                                                                                           Map.add s [ss] m
                                                                                 ) Map.empty productions) :: prefixMapList
                                                                       ) [] cfg.Productions
+    printfn "PREFIX MAP LIST:\n%A" prefixMapList
+
     // So now we need to introduce new non-terminals (i.e. of the prime type) for each of the 
-    let addProduction m n p =
-      match Map.tryFind n m with
-        | Some ps -> Map.add n (p::ps) m
-        | None -> Map.add n [p] m
     let folder (newNs, newPs) (n, prefixmap) =
       Map.fold (fun (newNs, newPs) (prefix : Symbol<'T, Prime<'N>>) (postfixes : Symbol<'T, Prime<'N>> list list) ->
                   match postfixes with
@@ -115,6 +209,7 @@ let leftFactorization (cfg : CFG<'T, 'N>) : CFG<'T, Prime<'N>> =
                                     NonTerminals = Set.union cfg.NonTerminals newNonTerminals;
                                     Productions = newProductions;
                                   }
+    printfn "CFG FOR THIS ITERATION:\n%A" cfg_
     if cfg = cfg_ then
       cfg_
     else leftFactorizationStep cfg_
