@@ -122,6 +122,63 @@ let firstMap (cfg : CFG<'T, 'N>) (nullableMap : Map<'N, bool>) : Map<'N, Set<'T>
             ) Map.empty (List.map (fun n -> [ NonTerminal n ]) (Set.toList cfg.NonTerminals))
 
 
+// For each X ∈ N, consider all productions Y -> aXb and generate:
+// -	First(b) ⊆ Follow(X)
+// -	Follow(Y) ⊆ Follow(X) if Nullable(b) (b can also be ϵ if X is last symbol)
+// Optimization: Non-informative constraints can be omitted:
+// -	First(ϵ) ⊆ Follow(X)
+// -	Follow(X) ⊆ Follow(X)
+let followMap (cfg : CFG<'T,'N>) (nullableMap : Map<'N, bool>) (firstMap : Map<'N, Set<'T>>) : Map<'N, Set<'T>> =
+  let rec nullable (p : Symbol<'T,'N> list) =
+    match p with
+      | [] -> true
+      | [ Epsilon ] -> true
+      | [ Terminal _ ] -> false
+      | [ NonTerminal N ] ->
+        match Map.tryFind N nullableMap with
+          | Some b -> b
+          | None -> failwith (sprintf "Expected nullable map to be computed for nonterminal %A." N)
+      | s :: ss -> (nullable [s]) && (nullable ss)
+  let rec first (p : Symbol<'T,'N> list) =
+    match p with
+      | [] | [ Epsilon ] -> Set.empty
+      | [ Terminal t ] -> Set.singleton t
+      | [ NonTerminal N ] ->
+        match Map.tryFind N firstMap with
+          | Some f -> f
+          | None -> failwith (sprintf "Expected first map to be computed for nonterminal %A." N)
+      | s :: ss ->
+        if nullable [s] then
+          Set.union (first [s]) (first ss)
+        else (first [s])
+  // Go through all of the productions. Each time you find a nonterminal on the RHS add it.      (X, Y) For some Y -> aXb (with regards to the second type of constraint)
+  let rec seedAndConstraints (m : Map<'N, Set<'T>>) (constraints : Set<'N*'N>) (Y : 'N) (p : Symbol<'T, 'N> list) : Map<'N, Set<'T>>*Set<'N*'N> =
+    match p with
+      | (Epsilon) :: ss
+      | (Terminal _) :: ss -> seedAndConstraints m constraints Y ss
+      | (NonTerminal X) :: ss ->
+        let m_ = match Map.tryFind X m with Some s -> Map.add X (Set.union s (first ss)) m | None -> Map.add X (first ss) m
+        let constraints = if (nullable ss) && X <> Y then Set.add (X, Y) constraints else constraints
+        seedAndConstraints m_ constraints Y ss
+      | [] -> (m, constraints)
+  let (seed, constraints) = Map.fold ( fun (m, c) Y ps ->
+                                        List.fold (fun (m, c) p -> seedAndConstraints m c Y p) (m, c) ps
+                                     ) (Map.empty, Set.empty) cfg.Productions
+  let propagate (m : Map<'N, Set<'T>>) (constraints : Set<'N*'N>) : Map<'N, Set<'T>> =
+    // The constrains are on the form (X, Y) so we need to set Follow(X) <- Follow(X) union Follow(Y) [! THIS MAY MEAN THAT WE NEED TO MAKE SURE THAT FOR ALL NONTERMINALS THERE IS AT LEAST AN EMPTY SET IN THE SEED!]
+    Set.fold (fun m (X, Y) ->
+                let followX = match Map.tryFind X m with Some s -> s | None -> Set.empty
+                let followY = match Map.tryFind Y m with Some s -> s | None -> Set.empty
+                Map.add X (Set.union followX followY) m
+             ) m constraints
+  let rec propagateFull (m : Map<'N, Set<'T>>) : Map<'N, Set<'T>> =
+    let m_ = propagate m constraints
+    if m = m_ then m_
+    else propagateFull m_
+  propagateFull seed
+
+        
+
 // Left factorization
 // If several productions of the same nonterminal have identical prefixes
 // 	X -> ab | ac | d

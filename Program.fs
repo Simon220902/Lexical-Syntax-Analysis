@@ -358,3 +358,5 @@ let nullMap = nullableMap cfg
 printfn "Nullable map:\n%A" nullMap
 let firstMap = firstMap cfg nullMap
 printfn "First map:\n%A" firstMap
+let followMap = followMap cfg nullMap firstMap
+printfn "Follow map:\n%A" followMap
