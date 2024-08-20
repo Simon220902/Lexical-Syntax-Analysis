@@ -177,7 +177,59 @@ let followMap (cfg : CFG<'T,'N>) (nullableMap : Map<'N, bool>) (firstMap : Map<'
     else propagateFull m_
   propagateFull seed
 
-        
+// Look-ahead set of a grammar production X -> a is:
+// 	la(X -> a)	= First(a),			if not Nullable(a)
+// 			  First(a) ∪ Follow(X)	if Nullable(a)
+// ! MAKE SURE that look-ahead sets for a nonterminal are pairwise disjoint (I.e. do not contain any of the same terminals if not it is not LL(1) parseable. Depending on task try disambiguating grammar !
+let lookaheadMap (cfg : CFG<'T, 'N>) nullableMap firstMap followMap : Map<'N, (Symbol<'T,'N> list * Set<'T>) list> =
+  let rec nullable (p : Symbol<'T,'N> list) =
+    match p with
+      | [] -> true
+      | [ Epsilon ] -> true
+      | [ Terminal _ ] -> false
+      | [ NonTerminal N ] ->
+        match Map.tryFind N nullableMap with
+          | Some b -> b
+          | None -> failwith (sprintf "Expected nullable map to be computed for nonterminal %A." N)
+      | s :: ss -> (nullable [s]) && (nullable ss)
+  let rec first (p : Symbol<'T,'N> list) =
+    match p with
+      | [] | [ Epsilon ] -> Set.empty
+      | [ Terminal t ] -> Set.singleton t
+      | [ NonTerminal N ] ->
+        match Map.tryFind N firstMap with
+          | Some f -> f
+          | None -> failwith (sprintf "Expected first map to be computed for nonterminal %A." N)
+      | s :: ss ->
+        if nullable [s] then
+          Set.union (first [s]) (first ss)
+        else (first [s])
+  let follow (N : 'N) : Set<'T> =
+    match Map.tryFind N followMap with
+      | Some s -> s
+      | None -> failwith (sprintf "Could not find NonTerminal %A in followMap" N)
+  Map.map (fun X ps ->
+            List.map ( fun p ->
+                          if nullable p then
+                            (p, (Set.union (first p) (follow X)))
+                          else (p, (first p))
+                     ) ps
+          ) cfg.Productions
+let disjointLookaheadMap (m : Map<'N, (Symbol<'T,'N> list * Set<'T>) list>) : bool =
+  let disjointProductions (ps : ((Symbol<'T,'N> list) * Set<'T>) list) : bool =
+    let disjoint s1 s2 = Set.isEmpty (Set.intersect s1 s2)
+    List.fold (fun (b, s) (p, s_) ->
+                if disjoint s s_ then
+                  (b, (Set.union s s_))
+                else (false, (Set.union s s_))
+              ) (true, Set.empty) ps
+    |> fst
+  Map.fold (fun b X psets ->
+              if not (disjointProductions psets) then
+                printfn "NonTerminal %A look-ahead sets are not disjoint" X
+                false
+              else b
+           ) true m
 
 // Left factorization
 // If several productions of the same nonterminal have identical prefixes

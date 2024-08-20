@@ -360,3 +360,6 @@ let firstMap = firstMap cfg nullMap
 printfn "First map:\n%A" firstMap
 let followMap = followMap cfg nullMap firstMap
 printfn "Follow map:\n%A" followMap
+let lookaheadMap = lookaheadMap cfg nullMap firstMap followMap
+printfn "Lookahead map:\n%A" lookaheadMap
+printfn "IS LOOKAHEAD MAP DISJOINT: %A" (disjointLookaheadMap lookaheadMap)
