@@ -333,20 +333,20 @@ open ContextFreeGrammar
 //       (naiveNullable cfg [s]) && (naiveNullable cfg ss)
 //     | _ -> failwith (sprintf "UNEXPECTED CASE IN NULLABLE! VALUE WAS %A" p)
 
-type NT = S | X | B | A
-let alphabet = Set.ofList ['$';'a';'b';'c']
-let nonterminals = Set.ofList [S;X;A;B]
-let productions : Map<NT, (Symbol<char, NT> list) list> = Map.ofList [
-   (S, [[NonTerminal X; Terminal '$']])
-  ;(X, [[Terminal 'a'; NonTerminal B]])
-  ;(B, [[Terminal 'b'; NonTerminal A]
-       ;[Epsilon]])
-  ;(A, [[NonTerminal X; Terminal 'c']])]
-let cfg : CFG<char, NT> = {Alphabet = alphabet;
-                           NonTerminals = nonterminals;
-                           StartSymbol = S;
-                           Productions = productions
-                          }
+// type NT = S | X | B | A
+// let alphabet = Set.ofList ['$';'a';'b';'c']
+// let nonterminals = Set.ofList [S;X;A;B]
+// let productions : Map<NT, (Symbol<char, NT> list) list> = Map.ofList [
+//    (S, [[NonTerminal X; Terminal '$']])
+//   ;(X, [[Terminal 'a'; NonTerminal B]])
+//   ;(B, [[Terminal 'b'; NonTerminal A]
+//        ;[Epsilon]])
+//   ;(A, [[NonTerminal X; Terminal 'c']])]
+// let cfg : CFG<char, NT> = {Alphabet = alphabet;
+//                            NonTerminals = nonterminals;
+//                            StartSymbol = S;
+//                            Productions = productions
+//                           }
 // let nulls = List.map (fun p -> (p, naiveNullable cfg p)) (List.map (fun n -> [NonTerminal n]) (Set.toList cfg.NonTerminals))
 // printfn "NULLS:"
 // List.iter (fun (p, b) -> match p with [NonTerminal n] -> printfn "null(%A) = %b" n b | _ -> printfn "WHAT?") nulls
@@ -354,12 +354,31 @@ let cfg : CFG<char, NT> = {Alphabet = alphabet;
 
 // Now trying the NullableMap function on the same CFG
 
-let nullMap = nullableMap cfg
-printfn "Nullable map:\n%A" nullMap
-let firstMap = firstMap cfg nullMap
-printfn "First map:\n%A" firstMap
-let followMap = followMap cfg nullMap firstMap
-printfn "Follow map:\n%A" followMap
-let lookaheadMap = lookaheadMap cfg nullMap firstMap followMap
-printfn "Lookahead map:\n%A" lookaheadMap
-printfn "IS LOOKAHEAD MAP DISJOINT: %A" (disjointLookaheadMap lookaheadMap)
+// let nullMap = nullableMap cfg
+// printfn "Nullable map:\n%A" nullMap
+// let firstMap = firstMap cfg nullMap
+// printfn "First map:\n%A" firstMap
+// let followMap = followMap cfg nullMap firstMap
+// printfn "Follow map:\n%A" followMap
+// let lookaheadMap = lookaheadMap cfg nullMap firstMap followMap
+// printfn "Lookahead map:\n%A" lookaheadMap
+// printfn "IS LOOKAHEAD MAP DISJOINT: %A" (disjointLookaheadMap lookaheadMap)
+
+// Trying epsilon free grammar
+// S -> aSbS | bSaS | epsilon
+
+type NT = S
+let alphabet = Set.ofList ['a';'b']
+let nonterminals = Set.ofList [S]
+let productions : Map<NT, (Symbol<char, NT> list) list> = Map.ofList [
+   (S, [[Terminal 'a'; NonTerminal S; Terminal 'b'; NonTerminal S]
+       ;[Terminal 'b'; NonTerminal S; Terminal 'a'; NonTerminal S]
+       ;[Epsilon]])]
+let cfg : CFG<char, NT> = {Alphabet = alphabet;
+                           NonTerminals = nonterminals;
+                           StartSymbol = S;
+                           Productions = productions
+                          }
+
+let epsilonFree = epsilonFree cfg
+printfn "EPSILON FREE:%A" epsilonFree

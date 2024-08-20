@@ -128,6 +128,7 @@ let firstMap (cfg : CFG<'T, 'N>) (nullableMap : Map<'N, bool>) : Map<'N, Set<'T>
 // Optimization: Non-informative constraints can be omitted:
 // -	First(ϵ) ⊆ Follow(X)
 // -	Follow(X) ⊆ Follow(X)
+// THE FOLLOWMAP FUNCTION ASSUMES THAT THE EXTRA RULE S' -> S$ has already been added
 let followMap (cfg : CFG<'T,'N>) (nullableMap : Map<'N, bool>) (firstMap : Map<'N, Set<'T>>) : Map<'N, Set<'T>> =
   let rec nullable (p : Symbol<'T,'N> list) =
     match p with
@@ -323,3 +324,39 @@ let leftFactorization (cfg : CFG<'T, 'N>) : CFG<'T, Prime<'N>> =
       cfg_
     else leftFactorizationStep cfg_
   leftFactorizationStep cfgPrimed
+
+
+let epsilonFree (cfg : CFG<'T, 'N>) : CFG<'T, 'N> =
+  // IDEA: For each nullable non-terminal, replace all productions in which they are with one where they are not until it converges
+  // (i.e. you are not adding any new ones (solves the superset issue where two nullable nonterminals are in the same RHS of a production.
+  // Afterwards remove all the epsilon rules.
+  let nullableNonterminals = Map.filter (fun n b -> b) (nullableMap cfg) |> Map.fold (fun l n b -> n :: l) [] |> Set.ofList
+  let productionsSet = Map.map (fun N ps -> Set.ofList ps) cfg.Productions
+
+  let addNewRules (productions : Map<'N, Set<(Symbol<'T, 'N> list)>>) : Map<'N, Set<(Symbol<'T, 'N> list)>> =
+    let rec generateNewRulesForProduction (s : Set<(Symbol<'T, 'N> list)>) (prevss : Symbol<'T, 'N> list) (p : Symbol<'T, 'N> list) =
+      match p with
+        | [] -> s
+        | NonTerminal n :: ss ->
+          let s = if Set.contains n nullableNonterminals then Set.add (prevss@ss) s else s
+          generateNewRulesForProduction s (prevss@[NonTerminal n]) ss
+        | s_::ss ->
+          generateNewRulesForProduction s (prevss@[s_]) ss
+        
+      
+    Map.map (fun X ps ->
+                let ps_ = Set.fold (fun s p ->
+                                      generateNewRulesForProduction s [] p
+                                   ) ps ps
+                ps_
+             ) productions
+  
+  let rec addNewRulesTillConvergence (productions : Map<'N, Set<(Symbol<'T, 'N> list)>>) : Map<'N, Set<(Symbol<'T, 'N> list)>> =
+    let newProductions = addNewRules productions
+    if newProductions = productions then newProductions
+    else addNewRulesTillConvergence newProductions
+  
+  let newProductions = Map.map (fun X ps -> Set.remove [Epsilon] ps) (addNewRulesTillConvergence productionsSet) |> Map.map (fun X ps -> Set.toList ps) 
+  // The call needs to be recursive and the epsilon productions need to be eliminated.
+  {cfg with Productions = newProductions}
+
