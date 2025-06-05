@@ -14,14 +14,6 @@ obj/
 *.nupkg
 *.paket/paket-files/
 
-# Visual Studio files
-*.sln
-*.vcxproj
-*.vcxproj.filters
-*.vcxproj.user
-*.csproj
-*.fsproj
-
 # Rider files
 .idea/
 

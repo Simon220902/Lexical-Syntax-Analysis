@@ -1,0 +1,43 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <RootNamespace>Lexical_Syntax_Analysis</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <FsYacc Include="RegexParser.fsp">
+      <OtherFlags>-v --module RegexParser</OtherFlags>
+    </FsYacc>
+    <FsLex Include="RegexLexer.fsl">
+      <OtherFlags></OtherFlags>
+    </FsLex>
+    <Compile Include="Regex.fs" />
+    <Compile Include="RegexParser.fs" />
+    <Compile Include="RegexLexer.fs" />
+    
+    <Compile Include="FiniteAutomata.fs" />
+    <Compile Include="ContextFreeGrammar.fs" />
+    
+    <Compile Include="RegexNFA.fs" />
+
+    <Compile Include="Lexer.fs" />
+
+    
+    <Compile Include="DrawFiniteAutomata.fs" />
+    <Compile Include="Program.fs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Fable.Core" Version="4.3.0" />
+    <PackageReference Include="FsLexYacc" Version="11.3.0" />
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.1" />
+    <PackageReference Include="xunit" Version="2.8.1" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="2.8.1">
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+      <PrivateAssets>all</PrivateAssets>
+    </PackageReference>
+  </ItemGroup>
+
+</Project>

@@ -1,6 +1,6 @@
 module ContextFreeGrammar
 
-type Symbol<'T, 'N when 'T : comparison and 'N : comparison> = Terminal of 'T | NonTerminal of 'N | Epsilon
+type Symbol<'T, 'N when 'T : comparison and 'N : comparison> = Terminal of 'T | NonTerminal of 'N | Epsilon // THIS SHOULD NOT HAVE THE POSSIBILITY OF BEING AN EPSILON (only the RHS of a production can be either a ((nonempty) list of symbols or an epsilon))
 type CFG<'T, 'N when 'T : comparison and 'N : comparison> = {
     Alphabet : Set<'T>
     NonTerminals : Set<'N>
@@ -325,7 +325,6 @@ let leftFactorization (cfg : CFG<'T, 'N>) : CFG<'T, Prime<'N>> =
     else leftFactorizationStep cfg_
   leftFactorizationStep cfgPrimed
 
-
 let epsilonFree (cfg : CFG<'T, 'N>) : CFG<'T, 'N> =
   // IDEA: For each nullable non-terminal, replace all productions in which they are with one where they are not until it converges
   // (i.e. you are not adding any new ones (solves the superset issue where two nullable nonterminals are in the same RHS of a production.
@@ -360,3 +359,27 @@ let epsilonFree (cfg : CFG<'T, 'N>) : CFG<'T, 'N> =
   // The call needs to be recursive and the epsilon productions need to be eliminated.
   {cfg with Productions = newProductions}
 
+// Single productions A -> B. A cycle (will then be) A =>^* A 
+let removeCycles (cfg : CFG<'T, 'N>) : CFG<'T, 'N> =
+  // The returned map will be of NonTerminals which have cycles where the set will contain Y in X -> ... -> Y -> X. (I.e. the last step of a cycle)
+  let identifyCycles (cfg : CFG<'T,'N>) : Map<'N, Set<'N>> =
+    let rec identifyCycleHelper (curPosCycle : 'N) (m : Map<'N, Set<'N>>) (X : 'N) (ps : (Symbol<'T, 'N> list) list) =
+      match ps with
+        | [] -> m
+        | [NonTerminal Y]::ps ->
+          printfn "%A -> %A | POS CYCLES: %A" X Y curPosCycle
+          if Y = curPosCycle then
+            Map.add Y (match Map.tryFind Y m with
+                        | Some s -> (Set.add X s)
+                        | None -> (Set.singleton X)) m
+          else
+            let m_ = identifyCycleHelper curPosCycle m X ps
+            let m__ = identifyCycleHelper curPosCycle m_ Y (Map.find Y cfg.Productions)
+            m__
+          // Here I don't know whether the recursive call should be on the productions for Y or just the rest or both? (And in that case in which order)
+        | p::ps ->
+          identifyCycleHelper curPosCycle m X ps
+    Set.fold (fun m X -> identifyCycleHelper X m X (Map.find X cfg.Productions)) Map.empty cfg.NonTerminals 
+  printfn "CYCLES: %A" (identifyCycles cfg)
+  // Replace single production at "last-step" with that of the Single-step NonTerminal (Except for the next step in the line of course.)
+  cfg

@@ -367,18 +367,42 @@ open ContextFreeGrammar
 // Trying epsilon free grammar
 // S -> aSbS | bSaS | epsilon
 
-type NT = S
-let alphabet = Set.ofList ['a';'b']
-let nonterminals = Set.ofList [S]
+// type NT = S
+// let alphabet = Set.ofList ['a';'b']
+// let nonterminals = Set.ofList [S]
+// let productions : Map<NT, (Symbol<char, NT> list) list> = Map.ofList [
+//    (S, [[Terminal 'a'; NonTerminal S; Terminal 'b'; NonTerminal S]
+//        ;[Terminal 'b'; NonTerminal S; Terminal 'a'; NonTerminal S]
+//        ;[Epsilon]])]
+// let cfg : CFG<char, NT> = {Alphabet = alphabet;
+//                            NonTerminals = nonterminals;
+//                            StartSymbol = S;
+//                            Productions = productions
+//                           }
+
+// let epsilonFree = epsilonFree cfg
+// printfn "EPSILON FREE:%A" epsilonFree
+
+// E -> E+T | T
+// T -> T*F | F
+// F -> (E) | v 
+type NT = E | T | F
+let alphabet = Set.ofList ['+';'*';'(';')';'v']
+let nonterminals = Set.ofList [E;T;F]
 let productions : Map<NT, (Symbol<char, NT> list) list> = Map.ofList [
-   (S, [[Terminal 'a'; NonTerminal S; Terminal 'b'; NonTerminal S]
-       ;[Terminal 'b'; NonTerminal S; Terminal 'a'; NonTerminal S]
-       ;[Epsilon]])]
+   (E, [[NonTerminal E; Terminal '+'; NonTerminal T]
+       ;[NonTerminal T]]);
+   (T, [[NonTerminal T; Terminal '*'; NonTerminal F]
+       ;[NonTerminal F]
+       ;[NonTerminal E]]);
+   (F, [[Terminal '('; NonTerminal E; Terminal ')']
+       ;[Terminal 'v']
+       ;[NonTerminal E]])
+       ]
 let cfg : CFG<char, NT> = {Alphabet = alphabet;
                            NonTerminals = nonterminals;
-                           StartSymbol = S;
+                           StartSymbol = E;
                            Productions = productions
                           }
 
-let epsilonFree = epsilonFree cfg
-printfn "EPSILON FREE:%A" epsilonFree
+let cfg_ = removeCycles cfg
